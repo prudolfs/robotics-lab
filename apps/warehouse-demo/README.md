@@ -30,10 +30,13 @@ See the [Phase 6 review](../../docs/warehouse-demo/phase6/README.md) for product
 
 ### Starting the local decision server
 
-Activate the Python environment where Laya is installed, then run:
+Activate the Python environment where Laya is installed, then start the server. For the existing local installation:
 
 ```sh
+source ~/Code/laya-local/.venv/bin/activate
 LAYA_HOST=127.0.0.1 laya-serve
 ```
 
-The default port is 8000. Leave it running for Full Laya mode. Predictable mode and the global README animation do not require it.
+If your Laya environment is elsewhere, replace `~/Code/laya-local/.venv` with its path. These commands work from any directory in a macOS/Linux shell.
+
+The default port is 8000. Leave it running for Full Laya mode; stop it with Ctrl-C. Predictable mode and the global README animation do not require it.
