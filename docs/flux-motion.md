@@ -20,6 +20,17 @@ Carry over the slate workbench shell, Geist typography and restrained status acc
 | Success chance | Integer slider from 0% to 100%. The simulator samples one seeded outcome per attempt. Zero always selects a bail and 100 always selects a clean landing. Intermediate values are probabilities, so a short session can deviate from the slider value. |
 | Placement and view | Use a few authored lane and tripod presets, including camera framing. Apply edits to the next take so the current replay stays intact. The viewport and scene objects have no drag-and-drop controls. |
 | Playback | Run, pause, replay the same take, generate a fresh take, scrub and step frames. Include slow motion and a clean capture layout. Replaying a take preserves its configuration and outcome. |
+| Coach | Open the coach workspace with the current take attached. Return to the workbench on the same take and frame. |
+
+## Frontend state and routing
+
+| Concern | Owner |
+| --- | --- |
+| Navigation | TanStack Router in the Vite SPA. `/` is the workbench, `/coach` is the new-chat view, and `/coach/$conversationId` identifies the current conversation. Use typed search parameters for a take or replay timestamp when linking between views. [TanStack Router](https://tanstack.com/router/latest/docs/framework/react/overview) |
+| Server data | TanStack Query owns the conversation list, messages, saved observations and service status. Load persisted data through the service and use conversation-scoped cache keys. Stream replies over the custom WebSocket, reconcile the final message with the query cache, and refetch affected history on reconnect. SQLite is the durable source. [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview) |
+| Form state | TanStack Form owns draft values, validation and submission for take settings and the chat composer. Starting a take commits a validated settings snapshot. Navigation and playback controls act directly on the player. [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/guides/validation) |
+| Validation | Use Zod for take settings, replay route parameters, versioned fixtures and the shared service schemas. Parse HTTP and WebSocket payloads at the boundary and infer TypeScript types from those schemas. [Zod](https://zod.dev/) |
+| Client state | Use an app-scoped Zustand store for shared client state such as the active take, paused playhead and camera selection. Keep fixed-step updates in the simulation module and read render poses from it directly. Keep the workbench state available while navigating to the coach. |
 
 ## Simulation and rendering
 
@@ -31,26 +42,36 @@ Carry over the slate workbench shell, Geist typography and restrained status acc
 - Keep editable Blender sources, repeatable GLB exports and a small asset manifest under `assets/flux-motion/`. The manifest includes scale, board and wheel pivots, foot contacts, lane markers and the phone lens transform. Use original or redistributable assets. Prioritize a convincing kickflip at full speed and frame by frame before producing the rest of the library.
 - Version take fixtures with seed, attempt index, motion/asset revision, controls, result and timeline events. Use one sample per attempt and retain it across scrubs and replay. Record both camera presets for reproducible captures. Label timeline events from the simulator as **Simulation** and any stored model output as **Recorded analysis**.
 
-## Local chat and persistence
+## Private skate tutoring
 
-Chat is the feature that justifies a local backend. Add a compact, optional **Session chat** tab for questions about the selected take, like “Where did the board land?” or “Which frame shows the catch?” Start with read-only context from the selected take and explicitly sourced notes. Chat has no authority over the motion or success slider. Session replay and clean capture work with the service and model stopped.
+Give **Coach** a dedicated workspace in the Robotics Lab shell. Use the ChatGPT conversation pattern with a **New chat** action and conversation history on the left, and the current conversation and composer in the main area. On narrow screens, put history in a drawer. The workbench’s right panel stays focused on the take and provides an **Ask coach** entry point. New chat starts a fresh conversation, optionally with the current take attached. Opening a history item restores its messages and take context. Create a saved history item on the first submitted message.
+
+After the skater lands or steps off, the user can request feedback. The first reply names one thing that went well, points to one moment to improve, and gives one cue or drill for the next attempt. A clickable timestamp opens the workbench on the corresponding take and seeks both cameras to the same moment. Follow-ups can explain the cue, suggest a simpler progression, or compare the current take with another explicitly attached take. The feedback is an exploratory prototype for the simulated session.
+
+- Start with a small set of reviewed kickflip coaching notes for pop, flick, catch and landing. Use short, trick-specific notes for general technique and drills. Tie claims about an individual attempt to visible evidence or explicitly identified simulation notes. When the board or feet are obscured, state what can be seen and, if useful, offer a general practice cue.
+- Run two evaluation passes on the same fixtures. In **Simulation notes**, give the tutor trusted timestamped observations to test lesson quality. In **Phone analysis**, give it a few ordered, timestamped frames around the trick and use the observations it produces to test whether it found the evidence. Use the same coaching rubric for both passes and keep source labels visible. The tutor may know the intended trick so it can select the right coaching notes. The separate recognition benchmark hides the intended trick and outcome.
+- On request, analyze a take once and store bounded observations with frame references and model attribution. Resolve clickable timestamps from known frame IDs. Answer later questions with those observations, the relevant coaching notes and recent messages. Reopen frames on demand when a follow-up needs new evidence. Keep conversations scoped to a take or explicit comparison so switching takes cannot silently change the evidence behind a reply.
+- The coach reads take data and can seek replay. The right-side controls own motion settings and the success slider. Session replay and clean capture work with the service and model stopped.
+
+## Local service and persistence
 
 - Put the service in `apps/flux-motion-server` and use Bun as the first choice. `Bun.serve` handles the local WebSocket and `bun:sqlite` handles storage. Bind to loopback and use the app’s development proxy or a same-origin local entry point. Validate the WebSocket origin and typed message envelopes. Use Node if a concrete integration needs it. Keep Python as a separate, uv-managed command for MLX/video experiments. A dedicated Python service or LangChain becomes worthwhile if work expands into a workflow that benefits from it. [Bun WebSockets](https://bun.com/docs/runtime/http/websockets) · [Bun SQLite](https://bun.com/docs/runtime/sqlite)
-- Use one ignored SQLite file with migrations and a small schema for conversations and messages, with take references and model attribution. Leave video and frame sequences in local files. The custom WebSocket supports history, send, streamed deltas, completion, cancellation and errors. Persist one user message per client request ID and commit the assistant’s final response once. On reconnect, reload persisted history and distinguish interrupted responses from completed ones.
+- Use Bun 1.5.0 as the initial server candidate. Confirm the WebSocket, SQLite and provider streaming paths before documenting the app’s tested Bun version. The browser phases can start with the existing pnpm tooling. [Bun 1.5 release](https://github.com/oven-sh/bun/releases/tag/bun-v1.5.0)
+- Use one ignored SQLite file with migrations and a small schema for conversations, messages and per-take observations, with take references and model attribution. Leave video and frame sequences in local files. The custom WebSocket supports history, send, streamed deltas, completion, cancellation and errors. Persist one user message per client request ID and commit the assistant’s final response once. On reconnect, reload persisted history and distinguish interrupted responses from completed ones.
 - Start with prepared `bun:sqlite` queries and SQL migrations. Spike Reylo against the chat insert and history queries. Reylo provides typed SQL and code generation on top of a driver. Its direct `.sql` import path uses TypeScript 7.1 content mappers, while the repository currently pins 7.0.2. Try generated TypeScript in the server first and keep Reylo only if a fresh checkout can regenerate, typecheck and run the queries with app-local tooling. [Repository package manifest](../package.json) · [Reylo TypeScript usage](https://reylo.dev/docs/typescript) · [Reylo code generation](https://reylo.dev/docs/codegen) · [Reylo SQLite support](https://reylo.dev/docs/sqlite)
 - Give the server a small adapter for a local OpenAI-compatible endpoint. Use native `fetch` initially. Revisit the Vercel AI SDK if provider switching or stream normalization creates enough duplicated code to justify it.
 
 ## Local model experiment on the 18 GB MacBook Pro
 
-**Try Magnitude first for session chat. Use MLX-VLM as the video baseline. Revisit Unsloth once the baseline reveals a specific failure worth training on.**
+Start with **one resident Qwen3-VL 2B Instruct 4-bit model through MLX-VLM** for both phone analysis and text follow-ups. Run one inference request at a time and analyze on demand. Keep chat context bounded and reuse saved observations across turns. Use ordered, timestamped frames as the first input path. Verify native clip input separately for the chosen model and runtime version. [MLX-VLM](https://github.com/Neywa-Labs/mlx-vlm) · [Qwen3-VL 2B 4-bit](https://huggingface.co/mlx-community/Qwen3-VL-2B-Instruct-4bit)
 
 | Tool | First experiment | Decision |
 | --- | --- | --- |
-| Magnitude | Run a compact supported quant through its OpenAI-compatible API for text chat. Try ordered phone frames if the selected model and endpoint accept multiple images. | Benchmark with WebGPU open. Magnitude’s hardware placement is worth testing on this Mac, especially for responsiveness under concurrent load. Treat image and native clip input as separate capabilities. [Magnitude](https://magnitude.dev/) · [Supported model catalog](https://magnitude.dev/models) |
-| MLX-VLM | Run Qwen3-VL 2B Instruct 4-bit on short phone takes. Compare a native short clip with ordered frames sampled densely enough to preserve the catch. | Use this as a scriptable reference for temporal recognition. Record the decoding, crop, sampling, model and prompt settings. If another runtime runs the same model, quantization and input, compare them directly. Otherwise report the systems as distinct candidates. [MLX-VLM](https://github.com/Neywa-Labs/mlx-vlm) · [Qwen3-VL 2B 4-bit](https://huggingface.co/mlx-community/Qwen3-VL-2B-Instruct-4bit) |
+| MLX-VLM | Analyze a short kickflip take from ordered frames sampled densely enough to preserve the catch. Run text-only follow-ups with the same model. | Establish the baseline with WebGPU idle and with both views active. Record crop, sampling, model and prompt settings. |
+| Magnitude | Run a compact supported quant through its OpenAI-compatible API for text chat in a separate run. Try the same frame set if the model and endpoint accept multiple images. | Measure whether hardware placement improves responsiveness on this Mac. Compare runtimes directly only when model, quantization and inputs match. Otherwise report the configurations as separate candidates. [Magnitude](https://magnitude.dev/) · [Supported model catalog](https://magnitude.dev/models) |
 | Unsloth | Consider a small vision LoRA once an inference baseline repeatedly misses the same visible event and there is sufficient cleared, labeled footage for a held-out evaluation. | Unsloth documents Mac MLX video training. Verify the chosen model, adapter compatibility and memory headroom before adopting it. Keep training off the capture path. [Unsloth Desktop](https://unsloth.ai/docs/desktop) · [Unsloth release notes](https://github.com/unslothai/unsloth/releases) |
 
-Start with clean landings, bails, roll-bys and obstructed attempts, using held-out takes and more than one framing. The model receives phone pixels and the task vocabulary. Ground truth comes from reviewed footage and can be cross-checked against simulator events. Keep the selected trick and success setting out of model input for the recognition benchmark. Ask first for **landed**, **bailed**, **no attempt** or **unsure**. Evaluate exact trick names only after the outcome baseline is useful. Record the confusion matrix, abstentions, false detections, cold/warm latency, peak memory, swap and browser frame times. Include the same tests with the renderer idle and active. Use authored or recorded markers for promo captures and show their source in the workbench.
+Start with clean landings, bails, roll-bys and obstructed attempts, using held-out takes and more than one framing. Review whether lessons cite the correct moment, acknowledge uncertainty, and give specific, actionable feedback. For the recognition benchmark, the model receives phone pixels and the task vocabulary. Ground truth comes from reviewed footage, cross-checked against simulator events. Keep the selected trick and success setting out of that model input. Ask first for **landed**, **bailed**, **no attempt** or **unsure**. Evaluate exact trick names once the outcome baseline is useful. Record outcome errors, abstentions, analysis and first-reply latency, peak memory, swap and browser frame times. Include the same tests with the renderer idle and active. Use authored or recorded markers for promo captures and show their source in the workbench.
 
 ## Privacy and capture
 
@@ -60,9 +81,41 @@ Reuse the local Playwright and video capture patterns from [Warehouse](../script
 
 ## Implementation phases
 
-| Phase | Deliverable | Review evidence |
-| --- | --- | --- |
-| 0 — Feasibility | Garage blockout, proxy skater and board, one land and one bail, global and phone cameras, one TSL material. | Active WebGPU backend, synchronized frames, capability state and frame timings for one versus two views. A local capture establishes that the trick reads from both angles. |
-| 1 — Workbench and replay | Right-side controls, fixed-step take timeline, placement presets, playback, session fixtures and one reviewed kickflip. | Vitest checks for replay, stance/setup mapping, trick state and slider endpoints. Playwright verifies camera switching, keyboard access, editing during replay and same-take playback. |
-| 2 — Assets, tricks and capture | Garage GLBs, final rig, eight trick profiles, four setups and both stances. Add clean capture and promotion presets. | Review every exposed combination in a contact sheet or frame-stepped replay. Record product-ready screenshots, a short clip and fresh-checkout build and playback evidence. |
-| 3 — Local chat and model comparison | Optional Bun service, SQLite history, custom WebSocket, Reylo spike and local model runners. | Verify restart, reconnect, cancellation and provider-unavailable paths. Save labeled model results, renderer contention measurements and the decision on whether live analysis or fine-tuning merits further work. |
+### Phase 0 — Scene and rendering feasibility
+
+- [ ] Block out the parking bay, approach lane, tripod and two fixed camera views. Define world units, lane markers and the phone lens transform.
+- [ ] Animate a proxy skater and board through one clean kickflip and one bail. Verify that the pop, deck rotation, catch and outcome read in both views.
+- [ ] Probe Three.js, React Three Fiber and Drei on actual WebGPU. Pin a compatible combination, verify renderer capability handling and test one TSL garage material.
+- [ ] Render both cameras from one pose sample and export a synchronized phone frame. Measure frame timings with one and two views and save a local test capture.
+
+Review gate — Save the blockout, renderer evidence and both camera captures under `docs/flux-motion/phase0/` for review before Phase 1.
+
+### Phase 1 — Workbench and deterministic replay
+
+- [ ] Scaffold the browser app, pnpm commands and TanStack Router. Build the two-view layout and right-side controls using the existing Robotics Lab workbench patterns.
+- [ ] Wire TanStack Form and Zod into take setup. Add the Zustand store for shared playback and camera state and test that navigation preserves the paused take.
+- [ ] Implement the fixed-step take timeline, regular/goofy stance and normal/nollie/switch/fakie mapping. Document foot roles, pop ends and travel directions.
+- [ ] Implement seeded outcomes, success chance endpoints, same-take replay, fresh takes, placement presets, scrubbing, frame stepping and slow motion. Preserve the current take when settings change.
+- [ ] Version the take fixtures and review the kickflip land and bail sequences. Test stance/setup mapping, slider endpoints, replay and consistent camera timing with Vitest and Playwright.
+
+Review gate — Demonstrate the same kickflip take from both cameras with keyboard-accessible controls and a repeatable recording.
+
+### Phase 2 — Garage assets, trick library and promo capture
+
+- [ ] Author the garage, skater rig, board and tripod in Blender. Add repeatable GLB exports and record the scale, pivots, foot contacts and lens transform in the asset manifest.
+- [ ] Build all eight trick profiles. Review all exposed stance and setup combinations, including foot contacts, catch, landing and bail, and author overrides where needed.
+- [ ] Add clean capture presets and a reproducible local Playwright capture command. Produce a wide workbench screenshot, phone-view still and short MP4 for LinkedIn and X.
+- [ ] Verify playback and capture from a fresh checkout. Review capture crops and check public fixtures and assets for release suitability.
+
+Review gate — Sign off on the trick motion and local promo outputs before proceeding to the coach experiment.
+
+### Phase 3 — Private coach and local model evaluation
+
+- [ ] Author reviewed kickflip take notes and a compact coaching rubric covering evidence, uncertainty, useful praise and an actionable next cue. Include clean landings, bails, roll-bys and occluded cases.
+- [ ] Probe Qwen3-VL through MLX-VLM with ordered phone frames and text follow-ups using one loaded model. Run the same fixtures with simulation notes and phone-derived observations. Record quality, latency, memory, swap and browser frame times.
+- [ ] Build the Bun service with `bun:sqlite`, migrations and Zod-validated service contracts. Test the chosen Bun version against SQLite, reconnect, WebSocket streaming, cancellation and provider-unavailable paths. Spike Reylo codegen on history and insert queries.
+- [ ] Build the Coach routes with New chat, history, the current conversation and a TanStack Form composer. Load and reconcile conversation data through TanStack Query. Verify reload, back navigation, switching chats during a reply, reconnect and duplicate requests.
+- [ ] Add take attachments, saved observations, timestamp links to replay and follow-ups. Verify that opening another chat or switching the workbench take preserves the evidence attached to each conversation.
+- [ ] Run a separate Magnitude comparison if a suitable model and endpoint support the input. Document whether any measured failure warrants a different model or an Unsloth fine-tuning experiment.
+
+Review gate — Save example lessons, source-labeled evaluation results and reference Mac timings. Review whether the feedback is useful enough for the demo and which observations need better evidence.
