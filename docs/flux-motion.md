@@ -8,7 +8,13 @@
 
 The workbench opens on a fixed, elevated three-quarter view of one parking bay. The skater, approach lane and tripod are all visible. A synchronized **Phone** view comes from the mounted phone’s lens. Make it available as an inset or a full view, with the same playback position in both. The phone stays fixed during each attempt so the framing reads like a real tripod take.
 
-Carry over the slate workbench shell, Geist typography and restrained status accents from [Warehouse Demo](warehouse-demo.md) and [Greenhouse Caretaker](greenhouse-demo.md). Give the garage its own palette through fluorescent spill, painted bay markings and worn concrete. Keep enough contrast between shoes, deck and floor to read the flick and landing in both views. The capture preset can open wide, cut to the phone at the approach and slow down the catch or bailout. A single replay marker gives the teaser a visible payoff.
+Carry over the slate workbench shell, Geist typography and restrained status accents from [SLAM Studio](slam-demo.md), [Warehouse Demo](warehouse-demo.md) and [Greenhouse Caretaker](greenhouse-demo.md). Take inspiration from classic Tony Hawk games for strong silhouettes, readable trick motion, responsive controls and quick replay. Set the visual target with the Robotics Lab demos and the garage photos. Build an original, stylized scene with clean modern geometry, natural skater proportions, smooth deformation and believable lighting. Give the deck, shoes, hands and tripod enough detail to hold up in the phone view. Spend geometry and texture detail where it reads in the two cameras, with simpler meshes for distant bays and props.
+
+### Garage art direction
+
+Use the supplied parking-garage photos as visual reference. Compress the location into one active flatground lane and a few receding parking bays. The most useful cues are the low slab ceiling with visible seams, deep white beams, repeating square columns with faded red bands, warm pools of light beneath fluorescent strips, dark side bays, and worn concrete with faint parking lines. A mesh gate and striped clearance bar can frame the edge of the wide shot. Keep the middle of the lane and the phone’s sightline open. Give the trick zone enough light and contrast to read the shoes and deck against the floor.
+
+Frame the elevated global camera diagonally along the row of pillars, with the tripod visible off the lane. Place the mounted phone at a lower, near-side angle so the approach, pop, catch and landing stay in frame. The promo preset opens on the garage, cuts to that phone angle and slows the catch or bailout. A single replay marker highlights the decisive moment. Use original signage and textures in the synthetic scene. The supplied photos are local art references in the ignored `.temp/flux-motion/references/` directory, with views of the entrance, gate and ceiling, interior bays and columns, and clearance bar.
 
 ### Right-side controls
 
@@ -22,6 +28,10 @@ Carry over the slate workbench shell, Geist typography and restrained status acc
 | Playback | Run, pause, replay the same take, generate a fresh take, scrub and step frames. Include slow motion and a clean capture layout. Replaying a take preserves its configuration and outcome. |
 | Coach | Open the coach workspace with the current take attached. Return to the workbench on the same take and frame. |
 
+Use shadcn/ui with **Base UI** and the **Base Nova** style from Greenhouse. The repository already includes the shadcn skill. Follow it when scaffolding the app and adding components. Use **Lucide React** for familiar actions such as play, pause, replay, frame step and camera switching. Give icon-only buttons accessible names and tooltips. Keep text for controls or choices whose meaning benefits from a visible label. [Greenhouse component configuration](../apps/greenhouse-demo/components.json)
+
+Draw original, top-down SVG silhouettes for stance and setup. Show a deck with distinguishable nose and tail, two shoe silhouettes, a travel arrow and an indication of the pop end. Drive foot positions and direction cues from the same stance/setup mapping as the animation. Check regular and goofy across all four setups and make the diagram readable at the panel’s actual size. The SVGs can be edited in Vector Craft, with Photo Craft available for local material reference work.
+
 ## Frontend state and routing
 
 | Concern | Owner |
@@ -34,12 +44,12 @@ Carry over the slate workbench shell, Geist typography and restrained status acc
 
 ## Simulation and rendering
 
-- Use `apps/flux-motion` for the Vite, React and TypeScript app. Keep the simulation browser-owned and independent of React. Use the existing pnpm workspace and borrow compatible controls and capture tooling from the other demos. Keep the renderer dependencies app-local and pin a compatible Three.js, React Three Fiber and Drei combination in Phase 0.
+- Use `apps/flux-motion` for the Vite, React and TypeScript app. Keep the simulation browser-owned and independent of React. Use SLAM Studio’s camera inspection and replay as a reference, Warehouse’s browser-owned deterministic simulation and WebGPU setup, and Greenhouse’s workbench controls and Blender export workflow. Reuse compatible tooling in the existing pnpm workspace. Keep the renderer dependencies app-local and pin a compatible Three.js, React Three Fiber and Drei combination in Phase 0.
 - Use Three.js `WebGPURenderer` with the Fiber and Drei WebGPU entries. Verify the actual WebGPU backend and show a capability state if it is unavailable. Use standard PBR materials for the GLBs and TSL for layered garage-floor detail and, if it helps the image, the phone pass’s exposure or vignette. [Three.js WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer) · [Three.js Shading Language](https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language)
 - Use one scene and one simulation clock. Probe one renderer with two camera passes, using a render target for the phone inset and clean frame export. Attach the phone camera to a named lens transform on the tripod asset. Render the views from the same immutable pose sample and hide capture overlays from frames sent to the vision experiment. Measure the cost of the second pass before choosing its preview resolution and cadence.
 - Use an authored skater rig and an independently animated board. A fixed-step TypeScript timeline controls approach, compression, pop, flick or scoop, rotation, catch, landing or bail, and recovery. Use contact constraints or IK for planted feet, catch and landing alignment, and roll-away. Drive wheel rotation from travel. Author a credible step-off bail in which the board continues moving after the feet leave it.
 - Define trick profiles in a consistent travel-relative coordinate system. Each profile specifies scoop direction, board rotation axes, shape and timing, foot actions and catch window. Mirror regular/goofy motion across the travel axis and resolve the four setups through explicit foot, board-end and direction rules. Review every exposed pairing. Author an override where a transform produces the wrong motion. Avoid exposing a pairing until its motion has been reviewed.
-- Keep editable Blender sources, repeatable GLB exports and a small asset manifest under `assets/flux-motion/`. The manifest includes scale, board and wheel pivots, foot contacts, lane markers and the phone lens transform. Use original or redistributable assets. Prioritize a convincing kickflip at full speed and frame by frame before producing the rest of the library.
+- Use the local Blender MCP on `127.0.0.1:9876` for interactive blockout and asset inspection. Create separate Flux Motion scene files. Keep editable Blender sources, repeatable GLB exports and a small asset manifest under `assets/flux-motion/`. The manifest includes scale, board and wheel pivots, foot contacts, lane markers and the phone lens transform. Use original or redistributable assets. Prioritize a convincing kickflip at full speed and frame by frame before producing the rest of the library.
 - Version take fixtures with seed, attempt index, motion/asset revision, controls, result and timeline events. Use one sample per attempt and retain it across scrubs and replay. Record both camera presets for reproducible captures. Label timeline events from the simulator as **Simulation** and any stored model output as **Recorded analysis**.
 
 ## Private skate tutoring
@@ -83,7 +93,7 @@ Reuse the local Playwright and video capture patterns from [Warehouse](../script
 
 ### Phase 0 — Scene and rendering feasibility
 
-- [ ] Block out the parking bay, approach lane, tripod and two fixed camera views. Define world units, lane markers and the phone lens transform.
+- [ ] Block out the compact garage from the supplied photo references in a separate Blender scene. Include the low ceiling, striped columns, light rhythm, clear approach lane and both fixed camera views. Define world units, lane markers and the phone lens transform.
 - [ ] Animate a proxy skater and board through one clean kickflip and one bail. Verify that the pop, deck rotation, catch and outcome read in both views.
 - [ ] Probe Three.js, React Three Fiber and Drei on actual WebGPU. Pin a compatible combination, verify renderer capability handling and test one TSL garage material.
 - [ ] Render both cameras from one pose sample and export a synchronized phone frame. Measure frame timings with one and two views and save a local test capture.
@@ -92,7 +102,8 @@ Review gate — Save the blockout, renderer evidence and both camera captures un
 
 ### Phase 1 — Workbench and deterministic replay
 
-- [ ] Scaffold the browser app, pnpm commands and TanStack Router. Build the two-view layout and right-side controls using the existing Robotics Lab workbench patterns.
+- [ ] Scaffold the browser app, pnpm commands and TanStack Router. Build the two-view layout and right-side controls with shadcn/ui Base Nova and accessible Lucide icon buttons.
+- [ ] Draw and integrate the top-down deck and shoe SVGs. Verify that every stance and setup diagram agrees with the animation’s foot roles, travel direction and pop end.
 - [ ] Wire TanStack Form and Zod into take setup. Add the Zustand store for shared playback and camera state and test that navigation preserves the paused take.
 - [ ] Implement the fixed-step take timeline, regular/goofy stance and normal/nollie/switch/fakie mapping. Document foot roles, pop ends and travel directions.
 - [ ] Implement seeded outcomes, success chance endpoints, same-take replay, fresh takes, placement presets, scrubbing, frame stepping and slow motion. Preserve the current take when settings change.
@@ -102,7 +113,7 @@ Review gate — Demonstrate the same kickflip take from both cameras with keyboa
 
 ### Phase 2 — Garage assets, trick library and promo capture
 
-- [ ] Author the garage, skater rig, board and tripod in Blender. Add repeatable GLB exports and record the scale, pivots, foot contacts and lens transform in the asset manifest.
+- [ ] Author the garage, skater rig, board and tripod in Blender. Review garage lighting and shoe/deck readability from both cameras. Add repeatable GLB exports and record the scale, pivots, foot contacts and lens transform in the asset manifest.
 - [ ] Build all eight trick profiles. Review all exposed stance and setup combinations, including foot contacts, catch, landing and bail, and author overrides where needed.
 - [ ] Add clean capture presets and a reproducible local Playwright capture command. Produce a wide workbench screenshot, phone-view still and short MP4 for LinkedIn and X.
 - [ ] Verify playback and capture from a fresh checkout. Review capture crops and check public fixtures and assets for release suitability.
