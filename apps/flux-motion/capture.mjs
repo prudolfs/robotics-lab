@@ -1,8 +1,17 @@
-import { writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium, expect } from '@playwright/test'
 import { preview } from 'vite'
 
-const out = new URL('../../docs/flux-motion/phase0/', import.meta.url)
+const comparison = process.argv.includes('--compare')
+const revision = JSON.parse(
+	await readFile('../../assets/flux-motion/manifest.json', 'utf8'),
+).revision
+const stage = revision === 'garage-4' ? 'before' : 'after'
+const out = new URL(
+	comparison ? `../../docs/flux-motion/phase2.5/${stage}/` : '../../docs/flux-motion/phase0/',
+	import.meta.url,
+)
+await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 try {
@@ -15,7 +24,7 @@ try {
 	})
 	await page.goto(url)
 	await page.waitForFunction(
-		() => window.probe?.ready || document.querySelector('output').value.includes('unavailable'),
+		() => window.probe?.ready || document.querySelector('output')?.value.includes('unavailable'),
 		null,
 		{ timeout: 20000 },
 	)
@@ -30,18 +39,31 @@ try {
 	})
 	expect(gpu.ready).toBe(true)
 	expect(gpu.fallback).toBe(false)
-	for (const [name, time, bail] of [
-		['pop', 0.75, false],
-		['flip', 0.975, false],
-		['catch', 1.16, false],
-		['land', 1.4, false],
-		['bail', 1.4, true],
-	]) {
+	const points = comparison
+		? [
+				['approach', 24 / 120, false],
+				['pop', 86 / 120, false],
+				['flip', 117 / 120, false],
+				['catch', 139 / 120, false],
+				['land', 156 / 120, false],
+				['compression', 176 / 120, false],
+				['step', 146 / 120, true],
+				['bail', 174 / 120, true],
+			]
+		: [
+				['pop', 0.75, false],
+				['flip', 0.975, false],
+				['catch', 1.16, false],
+				['land', 1.4, false],
+				['bail', 1.4, true],
+			]
+	for (const [name, time, bail] of points) {
 		await page.evaluate((args) => Object.assign(window.probe, args), { time, bail, frames: [] })
 		await page.waitForFunction(() => window.probe.frames.length >= 3)
 		const phone = await page.evaluate(() => window.phone())
 		await writeFile(new URL(`${name}-phone.png`, out), Buffer.from(phone.split(',')[1], 'base64'))
-		await page.screenshot({ path: new URL(`${name}-wide.png`, out).pathname })
+		if (!comparison || name === 'flip')
+			await page.screenshot({ path: new URL(`${name}-wide.png`, out).pathname })
 	}
 	const timings = []
 	for (const dual of [false, true]) {
@@ -70,6 +92,7 @@ try {
 	await expect(page.locator('output')).toContainText('WebGPU unavailable')
 	await expect(page.locator('canvas')).toHaveCount(0)
 	const report = {
+		...(comparison ? { revision, points } : {}),
 		chrome: browser.version(),
 		gpu,
 		backend: 'WebGPU',

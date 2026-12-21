@@ -5,7 +5,7 @@ import { chromium, expect } from '@playwright/test'
 import { preview } from 'vite'
 
 const fixture = JSON.parse(await readFile('src/fixtures/land.json', 'utf8'))
-const out = resolve('../../docs/flux-motion/phase2')
+const out = resolve('../../docs/flux-motion/phase2.5')
 const scratch = resolve('../../.temp/flux-motion')
 await mkdir(out, { recursive: true })
 await mkdir(scratch, { recursive: true })

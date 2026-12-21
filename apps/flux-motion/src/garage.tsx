@@ -28,7 +28,18 @@ function contactShadows() {
 	map.needsUpdate = true
 	const plane = new T.PlaneGeometry(1, 1)
 	const group = new T.Group()
-	const meshes = [0, -1, 1].map((side) => {
+	const patches = [
+		{ side: 0 },
+		{ side: -1 },
+		{ side: 1 },
+		...Object.values(manifest.board.wheels).map(([x, y, z]) => ({
+			side: 0,
+			wheel: new T.Vector3(x, y, z),
+		})),
+	]
+	const meshes = patches.map((patch) => {
+		const { side } = patch
+		const wheel = 'wheel' in patch ? patch.wheel : null
 		const mesh = new T.Mesh(
 			plane,
 			new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
@@ -36,12 +47,21 @@ function contactShadows() {
 		mesh.rotation.x = -Math.PI / 2
 		mesh.scale.set(side ? 0.35 : 1.55, side ? 0.55 : 0.62, 1)
 		group.add(mesh)
-		return { mesh, side }
+		if (wheel) mesh.scale.set(0.16, 0.105, 1)
+		return { mesh, side, wheel }
 	})
 	return {
 		group,
 		apply(p: ReturnType<typeof sample>) {
-			for (const { mesh, side } of meshes) {
+			const rotation = new T.Euler(p.roll, p.yaw, p.pitch, 'YZX')
+			for (const { mesh, side, wheel } of meshes) {
+				if (wheel) {
+					mesh.position.copy(wheel).applyEuler(rotation)
+					const gap = p.height + mesh.position.y - manifest.board.wheelRadius
+					mesh.position.set(p.deckX + mesh.position.x, 0.006, p.lane + mesh.position.z)
+					mesh.material.opacity = 0.85 * Math.exp(-52 * Math.max(0, gap))
+					continue
+				}
 				const point = side ? contact(p, side) : new T.Vector3(p.deckX, p.height - 0.09, 0)
 				mesh.position.set(point.x, 0.007, p.lane + p.roles.face * point.z)
 				mesh.material.opacity = 0.58 * Math.exp(-10 * point.y)
@@ -82,6 +102,7 @@ function Stage({ ready }: { ready: () => void }) {
 		const actor = skater(rider)
 		actor.root.traverse((m) => {
 			m.castShadow = true
+			m.receiveShadow = true
 		})
 		const key = new T.DirectionalLight(0xffeed9, 1.03)
 		key.position.set(-2, 6, 2)

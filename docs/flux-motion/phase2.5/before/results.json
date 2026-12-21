@@ -1,0 +1,72 @@
+{
+  "revision": "garage-4",
+  "points": [
+    [
+      "approach",
+      0.2,
+      false
+    ],
+    [
+      "pop",
+      0.7166666666666667,
+      false
+    ],
+    [
+      "flip",
+      0.975,
+      false
+    ],
+    [
+      "catch",
+      1.1583333333333334,
+      false
+    ],
+    [
+      "land",
+      1.3,
+      false
+    ],
+    [
+      "compression",
+      1.4666666666666666,
+      false
+    ],
+    [
+      "step",
+      1.2166666666666666,
+      true
+    ],
+    [
+      "bail",
+      1.45,
+      true
+    ]
+  ],
+  "chrome": "159.0.8154.113",
+  "gpu": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "fallback": false,
+    "ready": true
+  },
+  "backend": "WebGPU",
+  "missingGpu": "WebGPU unavailable. A compatible GPU and browser are required.",
+  "timings": [
+    {
+      "dual": false,
+      "submissionMedianMs": 1.5999999977648258,
+      "submissionP95Ms": 4,
+      "mean": 16.66611111111119,
+      "p50": 16.699999999999715,
+      "p95": 16.799999999999706
+    },
+    {
+      "dual": true,
+      "submissionMedianMs": 2.199999999254942,
+      "submissionP95Ms": 4.5,
+      "mean": 16.665555555555763,
+      "p50": 16.70000000000016,
+      "p95": 16.700000000001047
+    }
+  ]
+}

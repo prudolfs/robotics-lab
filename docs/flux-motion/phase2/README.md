@@ -18,7 +18,7 @@ Run `pnpm dev:flux` from the workspace root with a WebGPU browser. The trick men
 | `pnpm test:flux` | Runs the simulation, fixture and contact checks. |
 | `pnpm test:e2e:flux` | Builds the app and checks playback, menus, clean views, routing and capability handling in Chrome. |
 | `pnpm review:flux` | Builds the app and renders eight contact sheets in the ignored `.temp/flux-motion/matrix/` folder. |
-| `pnpm promo:flux` | Builds the app and replaces the four linked capture files using local Chrome and FFmpeg. |
+| `pnpm promo:flux` | Builds the app and writes the latest capture to [Phase 2.5](../phase2.5/README.md). The Phase 2 files here are archived. |
 
 The browser uses the checked-in GLBs without Blender or a model service. The Blender generator uses Blender 5.3.1 in a separate background process. The optional `python3 scripts/flux-motion/mcp.py` inspects the saved library through the running Blender MCP socket.
 

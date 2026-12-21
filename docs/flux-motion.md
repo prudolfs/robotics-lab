@@ -2,7 +2,7 @@
 
 > Implementation plan for a local Robotics Lab workbench and a teaser for Flux Motion. One skater practices flatground tricks in an underground parking garage while a phone on a tripod films the session.
 >
-> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md) and [Phase 2](flux-motion/phase2/README.md) complete. Phase 2.5 is next for the skater and skateboard. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
+> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md), [Phase 2](flux-motion/phase2/README.md) and [Phase 2.5](flux-motion/phase2.5/README.md) complete. Review the [skater and board replay](flux-motion/phase2.5/kickflip.mp4) before Phase 3. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
 
 ## Experience
 
@@ -124,12 +124,12 @@ Review gate — Use the Phase 2 trick motion and local promo as the baseline for
 
 Aim for a more natural look at normal **Phone** playback size. Keep the garage, camera framing and personal style intact. Prioritize improvements visible in motion and in paused replay.
 
-- [ ] Capture matching Phone frames from the Phase 2 landing and bail fixtures. Include the approach, pop, exposed underside, catch, landing and step-off. Record the current WebGPU frame times with one and two views.
-- [ ] Refine the skater’s proportions and silhouette in Blender. Soften the angular head, shape the face and beard, and give the hands, shoulders, elbows and knees more natural contours and bends.
-- [ ] Improve how the oversized floral jacket and loose olive trousers hang and fold. Check the hem against raised thighs and the cuffs over the Rowleys. Keep the cap, print, suede panels, white stripes and gum soles recognizable.
-- [ ] Refine the deck profile, concave, kicks and layered maple edges. Add grip texture, subtle wear on the red Baker underside and clearer separation between metal trucks, hardware and wheels. Preserve the board and wheel pivots.
-- [ ] Tune skin, fabric, suede, rubber, wood and metal materials under the existing garage lights. Check contact shadows and foot placement through the flick, catch, roll-away and bail. Fix visible clipping, sliding and floating.
-- [ ] Rebuild the GLBs and update the asset manifest and fixture revisions. Rerun the trick and stance checks, compare frame times on the same Mac, and trim detail that adds cost without a visible benefit in either camera.
+- [x] Capture matching Phone frames from the Phase 2 landing and bail fixtures. Include the approach, pop, exposed underside, catch, landing and step-off. Record the current WebGPU frame times with one and two views.
+- [x] Refine the skater’s proportions and silhouette in Blender. Soften the angular head, shape the face and beard, and give the hands, shoulders, elbows and knees more natural contours and bends.
+- [x] Improve how the oversized floral jacket and loose olive trousers hang and fold. Check the hem against raised thighs and the cuffs over the Rowleys. Keep the cap, print, suede panels, white stripes and gum soles recognizable.
+- [x] Refine the deck profile, concave, kicks and layered maple edges. Add grip texture, subtle wear on the red Baker underside and clearer separation between metal trucks, hardware and wheels. Preserve the board and wheel pivots.
+- [x] Tune skin, fabric, suede, rubber, wood and metal materials under the existing garage lights. Check contact shadows and foot placement through the flick, catch, roll-away and bail. Fix visible clipping, sliding and floating.
+- [x] Rebuild the GLBs and update the asset manifest and fixture revisions. Rerun the trick and stance checks, compare frame times on the same Mac, and trim detail that adds cost without a visible benefit in either camera.
 
 Review gate — Save matching before-and-after Phone stills, a short full-speed and slow-motion replay, a Wide view and timing results under `docs/flux-motion/phase2.5/`. Review the skater and deck together before starting Phase 3.
 

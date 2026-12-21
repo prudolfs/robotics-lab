@@ -135,7 +135,20 @@ def paint(mat):
         ],
     )
     polygon(paper, [(451, 188), (455, 177), (468, 175), (484, 177), (493, 190)])
-    rgb /= 255
+    # Broken rail scratches across the graphic and rubbed wood on the kicks.
+    rng = np.random.default_rng(705)
+    scuff = rng.random(x.shape)
+    wear = np.maximum(0, (abs(y - 514) - 439) / 52) ** 2
+    for _ in range(68):
+        center = rng.normal(514, 56)
+        line = y - center - (x - 512) * rng.normal(0, 0.15)
+        mask = (abs(line) < rng.uniform(0.4, 2.1)) & (
+            abs(x - rng.uniform(410, 610)) < rng.uniform(12, 82)
+        )
+        wear[mask] += rng.uniform(0.14, 0.64)
+    wear = np.clip(wear * (scuff + 0.3), 0, 1)[:, :, None]
+    rgb[:] = rgb * (1 - wear) + wear * (215, 165, 104)
+    rgb[:] = np.clip(rgb + (scuff[:, :, None] - 0.5) * 12, 0, 255) / 255
     tex = bpy.data.images.new("BakerRed", width=x.shape[1], height=x.shape[0], alpha=False)
     tex.pixels.foreach_set(data.ravel())
     tex.pack()

@@ -44,8 +44,8 @@ const event = z.object({
 })
 export const takeSchema = z.object({
 	version: z.literal(1),
-	motion: z.literal('flatground-2'),
-	asset: z.literal('garage-4'),
+	motion: z.literal('flatground-3'),
+	asset: z.literal('garage-5'),
 	seed: z.uint32(),
 	attempt: z.int().positive(),
 	settings,
@@ -65,8 +65,8 @@ export function makeTake(input: Settings, attempt: number, seed = 435) {
 	const land = draw < config.chance / 100
 	return takeSchema.parse({
 		version: 1,
-		motion: 'flatground-2',
-		asset: 'garage-4',
+		motion: 'flatground-3',
+		asset: 'garage-5',
 		seed,
 		attempt,
 		settings: config,

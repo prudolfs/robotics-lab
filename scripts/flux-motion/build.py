@@ -150,7 +150,7 @@ bpy.ops.export_scene.gltf(
     export_yup=True,
 )
 manifest = {
-    "revision": "garage-4",
+    "revision": "garage-5",
     "units": "metres",
     "up": "+Y",
     "nose": "+X",

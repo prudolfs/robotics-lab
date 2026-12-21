@@ -227,3 +227,35 @@ def low_top(foot, batch, shape, pt):
         )
     shape(foot, "302628", (0, 0.099, -0.078), (0.107, 0.043, 0.125))
     shape(foot, "d5c9b4", (0, 0.163, -0.049), (0.096, 0.158, 0.106), "tube")
+
+
+def grain_material(mat, color, strength):
+    """Tileable albedo variation fixed to the rest mesh, including during skinning."""
+    rng = np.random.default_rng(int(color, 16))
+    y, x = np.mgrid[:128, :128]
+    noise = rng.standard_normal(x.shape)
+    if color == "61604d":
+        noise = (
+            0.6 * noise
+            + 0.38 * np.sin((x + y) * pi / 2)
+            + 0.55 * np.sin(x * pi / 16 + np.sin(y * pi / 32))
+        )
+    data = np.ones((*x.shape, 4), dtype=np.float32)
+    data[:, :, :3] = np.clip(
+        (1 + strength * noise[:, :, None]) * np.array(list(bytes.fromhex(color))) / 255, 0, 1
+    )
+    image = bpy.data.images.new("Grain_" + color, width=128, height=128, alpha=False)
+    image.pixels.foreach_set(data.ravel())
+    image.pack()
+    tree = mat.node_tree
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.location = (-460, 280)
+    tree.links.new(tex.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def grain_uv(mesh, scale):
+    uv = mesh.uv_layers.new(name="Grain")
+    for loop in mesh.loops:
+        p = mesh.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = ((p.x + 0.65 * p.y) * scale, (p.z - 0.76 * p.y) * scale)

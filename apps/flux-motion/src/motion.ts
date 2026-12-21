@@ -125,8 +125,13 @@ export function skater(source: Object3D) {
 		jacket.rotation.set(lean, twist, roles.travel * 0.046 * crouch, 'XYZ')
 		jacket.position.set(x, hip, z)
 		for (const fold of folds) fold[0] = min(1, 0.24 + 0.73 * crouch + 0.72 * lift + 0.14 * miss)
-		head.position.set(0, 0.61, 0.038).applyQuaternion(jacket.quaternion).add(jacket.position)
-		head.rotation.set(0.24 + 0.27 * lift + 0.15 * crouch, 0.79 * roles.travel, 0, 'YXZ')
+		head.position.set(0, 0.653, 0.056).applyQuaternion(jacket.quaternion).add(jacket.position)
+		head.rotation.set(
+			0.24 + 0.27 * lift + 0.15 * crouch,
+			(0.94 - 0.46 * lift) * roles.travel,
+			-0.07 * roles.travel,
+			'YXZ',
+		)
 		for (const { s, shoe, thigh, shin, arm, fore } of sides) {
 			const sole = contact(p, s)
 			shoe.position.copy(sole)
@@ -143,12 +148,12 @@ export function skater(source: Object3D) {
 			const axis = ankle.clone().sub(joint)
 			const bend = Math.sqrt(max(0, 0.413 ** 2 - axis.lengthSq() / 4))
 			axis.normalize()
-			const pole = new Vector3(s * 0.61, 0, 0.8)
+			const pole = new Vector3(s * (0.47 + 0.14 * lift) - 0.16 * roles.travel, 0, 0.88)
 			pole.addScaledVector(axis, -pole.dot(axis)).normalize()
 			const knee = joint.clone().lerp(ankle, 0.5).addScaledVector(pole, bend)
 			segment(thigh, joint, knee, 0.4, true)
 			segment(shin, knee, ankle, 0.4, true)
-			const shoulder = new Vector3(s * 0.222, 0.393, 0)
+			const shoulder = new Vector3(s * 0.206, 0.386 + s * roles.travel * 0.025 * lift, 0)
 				.applyQuaternion(jacket.quaternion)
 				.add(jacket.position)
 			const reach =
@@ -156,7 +161,7 @@ export function skater(source: Object3D) {
 				1.29 * lift +
 				0.47 * miss +
 				0.33 * crouch +
-				s * roles.travel * (0.11 + 0.18 * p.flick)
+				s * roles.travel * (0.16 + 0.24 * p.flick)
 			const elbow = shoulder
 				.clone()
 				.add(
@@ -164,9 +169,16 @@ export function skater(source: Object3D) {
 				)
 			const wrist = elbow
 				.clone()
-				.add(new Vector3(s * 0.237 * sin(reach - 0.29), -0.24 * cos(reach - 0.29), 0.159))
+				.add(
+					new Vector3(
+						s * 0.237 * sin(reach - 0.35 - s * roles.travel * 0.19),
+						-0.24 * cos(reach - 0.35 - s * roles.travel * 0.19),
+						0.159,
+					),
+				)
 			segment(arm, shoulder, elbow, 0.3)
 			segment(fore, elbow, wrist, 0.29)
+			fore.rotateY(s * (0.34 + 0.58 * lift))
 		}
 	}
 	return { root, apply }
