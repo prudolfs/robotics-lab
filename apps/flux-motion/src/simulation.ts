@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { profiles, tricks } from './tricks'
 export const fps = 120
 export const end = 2 * fps
 export const settings = z.object({
 	stance: z.enum(['Regular', 'Goofy']),
 	setup: z.enum(['Normal', 'Nollie', 'Switch', 'Fakie']),
-	trick: z.literal('Kickflip'),
+	trick: z.enum(tricks),
 	chance: z.int().min(0).max(100),
 	lane: z.enum(['Center', 'Far side']),
 	tripod: z.enum(['Side on', 'Diagonal']),
@@ -38,13 +39,13 @@ export function resolve({ stance, setup }: Pick<Settings, 'stance' | 'setup'>) {
 }
 export const frameSchema = z.int().min(0).max(end)
 const event = z.object({
-	name: z.enum(['Pop', 'Flick', 'Catch', 'Step off', 'Land', 'Bail']),
+	name: z.enum(['Pop', 'Scoop', 'Flick', 'Catch', 'Step off', 'Land', 'Bail']),
 	frame: frameSchema,
 })
 export const takeSchema = z.object({
 	version: z.literal(1),
-	motion: z.literal('kickflip-1'),
-	asset: z.literal('garage-1'),
+	motion: z.literal('flatground-2'),
+	asset: z.literal('garage-4'),
 	seed: z.uint32(),
 	attempt: z.int().positive(),
 	settings,
@@ -60,11 +61,12 @@ export function makeTake(input: Settings, attempt: number, seed = 435) {
 	n = Math.imul(n ^ (n >>> 16), 0x7feb352d)
 	n = Math.imul(n ^ (n >>> 15), 0x846ca68b)
 	const draw = ((n ^ (n >>> 16)) >>> 0) / 4294967296
+	const profile = profiles[config.trick]
 	const land = draw < config.chance / 100
 	return takeSchema.parse({
 		version: 1,
-		motion: 'kickflip-1',
-		asset: 'garage-1',
+		motion: 'flatground-2',
+		asset: 'garage-4',
 		seed,
 		attempt,
 		settings: config,
@@ -72,8 +74,8 @@ export function makeTake(input: Settings, attempt: number, seed = 435) {
 		result: land ? 'Landed' : 'Bailed',
 		events: [
 			{ name: 'Pop', frame: 86 },
-			{ name: 'Flick', frame: 96 },
-			{ name: land ? 'Catch' : 'Step off', frame: land ? 139 : 123 },
+			{ name: profile.spin ? 'Scoop' : 'Flick', frame: profile.start },
+			{ name: land ? 'Catch' : 'Step off', frame: land ? profile.catchFrame : 123 },
 			{ name: land ? 'Land' : 'Bail', frame: land ? 156 : 165 },
 		],
 	})

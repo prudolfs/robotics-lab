@@ -1,11 +1,21 @@
+import { Slider } from '@base-ui/react/slider'
 import { useForm } from '@tanstack/react-form'
-import { Plus, SlidersHorizontal } from 'lucide-react'
+import { Camera, Orbit, Plus, SlidersHorizontal, Waypoints } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectLabel,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePlayer } from './player'
 import { resolve, type Settings, settings } from './simulation'
+import { description, tricks } from './tricks'
 
 export function Choices<T extends string>({
 	name,
@@ -40,7 +50,7 @@ export function Choices<T extends string>({
 }
 export function Diagram({ config }: { config: Settings }) {
 	const roles = resolve(config)
-	const caption = `${roles.lead} foot leads · ${roles.popFoot} pops ${roles.pop.toLowerCase()} · ${roles.flickFoot} flicks`
+	const caption = `${roles.lead} foot leads · ${roles.popFoot} pops ${roles.pop.toLowerCase()} · ${roles.flickFoot} ${config.trick === 'Pop shove-it' ? 'guides' : 'flicks'}`
 	return (
 		<figure className="diagram">
 			<svg role="img" aria-label={caption} viewBox="0 0 280 100">
@@ -128,12 +138,43 @@ export function SettingsPanel() {
 				}}
 			>
 				<FieldGroup className="gap-4">
-					<Field>
-						<FieldLabel htmlFor="trick">Trick</FieldLabel>
-						<NativeSelect id="trick" value="Kickflip" disabled>
-							<NativeSelectOption>Kickflip</NativeSelectOption>
-						</NativeSelect>
-					</Field>
+					<form.Field name="trick">
+						{(field) => (
+							<Field>
+								<FieldLabel htmlFor="trick">Trick</FieldLabel>
+								<Select
+									items={tricks.map((value) => ({ value, label: value }))}
+									value={field.state.value}
+									onValueChange={(v) => {
+										if (v) field.handleChange(v)
+									}}
+								>
+									<SelectTrigger id="trick">
+										<Orbit className="text-primary" />
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent alignItemWithTrigger={false}>
+										{[tricks.slice(0, 3), tricks.slice(3)].map((group, i) => (
+											<SelectGroup key={group[0]}>
+												<SelectLabel>{i ? 'Combinations' : 'Fundamentals'}</SelectLabel>
+												{group.map((t) => (
+													<SelectItem key={t} value={t}>
+														{t}
+														<span
+															aria-hidden="true"
+															className="ml-auto text-muted-foreground text-xs"
+														>
+															{description(t)}
+														</span>
+													</SelectItem>
+												))}
+											</SelectGroup>
+										))}
+									</SelectContent>
+								</Select>
+							</Field>
+						)}
+					</form.Field>
 					{(['stance', 'setup'] as const).map((key) => (
 						<form.Field key={key} name={key}>
 							{(field) => {
@@ -158,20 +199,26 @@ export function SettingsPanel() {
 					<form.Field name="chance">
 						{(field) => (
 							<Field>
-								<FieldLabel htmlFor="chance">
-									Success chance{' '}
-									<strong className="ml-auto text-primary">{field.state.value}%</strong>
-								</FieldLabel>
-								<input
-									id="chance"
-									type="range"
-									style={{ '--progress': `${field.state.value}%` } as React.CSSProperties}
-									min="0"
-									max="100"
-									step="1"
+								<Slider.Root
+									min={0}
+									max={100}
+									step={1}
 									value={field.state.value}
-									onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-								/>
+									onValueChange={field.handleChange}
+								>
+									<div className="flex items-center justify-between font-medium">
+										<Slider.Label>Success chance</Slider.Label>
+										<Slider.Value className="text-primary tabular-nums">
+											{(_, value) => `${value}%`}
+										</Slider.Value>
+									</div>
+									<Slider.Control className="mt-1 flex h-6 cursor-pointer touch-none items-center">
+										<Slider.Track className="h-1.5 w-full rounded-full bg-input">
+											<Slider.Indicator className="rounded-full bg-primary" />
+											<Slider.Thumb className="size-4 rounded-full border-2 border-foreground bg-primary ring-ring/30 focus-visible:ring-4" />
+										</Slider.Track>
+									</Slider.Control>
+								</Slider.Root>
 							</Field>
 						)}
 					</form.Field>
@@ -181,17 +228,31 @@ export function SettingsPanel() {
 								{(field) => (
 									<Field>
 										<FieldLabel htmlFor={key}>{key === 'lane' ? 'Lane' : 'Tripod'}</FieldLabel>
-										<NativeSelect
-											id={key}
+										<Select
+											items={settings.shape[key].options.map((value) => ({ value, label: value }))}
 											value={field.state.value}
-											onChange={(e) =>
-												field.handleChange(settings.shape[key].parse(e.target.value))
-											}
+											onValueChange={(v) => {
+												if (v) field.handleChange(settings.shape[key].parse(v))
+											}}
 										>
-											{settings.shape[key].options.map((option) => (
-												<NativeSelectOption key={option}>{option}</NativeSelectOption>
-											))}
-										</NativeSelect>
+											<SelectTrigger id={key}>
+												{key === 'lane' ? (
+													<Waypoints className="text-muted-foreground" />
+												) : (
+													<Camera className="text-muted-foreground" />
+												)}
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent alignItemWithTrigger={false}>
+												<SelectGroup>
+													{settings.shape[key].options.map((option) => (
+														<SelectItem key={option} value={option}>
+															{option}
+														</SelectItem>
+													))}
+												</SelectGroup>
+											</SelectContent>
+										</Select>
 									</Field>
 								)}
 							</form.Field>

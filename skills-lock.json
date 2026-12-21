@@ -1,17 +1,24 @@
 {
-  "version": 1,
   "skills": {
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "laya-integration": {
-      "source": "wdobry/laya-playground",
-      "sourceType": "github",
+      "computedHash": "4ebb38ff9c6caea4fe0b0b0428f16367759454c32bc6c98c15f5911d0584d612",
       "skillPath": "skills/laya-integration/SKILL.md",
-      "computedHash": "59891228b982c9bd36f776ed83062ea5ff7eb168f4da862c2380b0b1b2e36093"
+      "source": "wdobry/laya-playground",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn-ui/ui",
-      "sourceType": "github",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "b864a958765563321f485a96f4d59c0bb6539f4286ab6d8b8b66895b7ebd302d"
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

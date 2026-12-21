@@ -123,6 +123,8 @@ export function Workbench() {
 			else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
 				p.seek(p.frame + (e.key === 'ArrowRight' ? 1 : -1))
 			else if (e.key === 'r') p.replay()
+			else if (p.clean && (e.key === 'w' || e.key === 'p'))
+				usePlayer.setState({ view: e.key === 'p' ? 'Phone' : 'Wide' })
 			else return
 			e.preventDefault()
 		}

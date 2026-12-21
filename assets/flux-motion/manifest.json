@@ -1,0 +1,93 @@
+{
+  "revision": "garage-4",
+  "units": "metres",
+  "up": "+Y",
+  "nose": "+X",
+  "board": {
+    "node": "Board",
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "gripY": 0.015,
+    "wheelRadius": 0.03,
+    "wheels": {
+      "Roller0": [
+        -0.265,
+        -0.06,
+        -0.089
+      ],
+      "Roller1": [
+        -0.265,
+        -0.06,
+        0.089
+      ],
+      "Roller2": [
+        0.265,
+        -0.06,
+        -0.089
+      ],
+      "Roller3": [
+        0.265,
+        -0.06,
+        0.089
+      ]
+    },
+    "contacts": {
+      "pop": [
+        0.275,
+        0.015,
+        0
+      ],
+      "guide": [
+        0.218,
+        0.015,
+        0
+      ]
+    },
+    "contactAxis": "multiply pop X by popSide and guide X by -popSide"
+  },
+  "lane": {
+    "markers": [
+      -2,
+      0,
+      2
+    ],
+    "edges": [
+      -1,
+      1
+    ],
+    "center": 0,
+    "far": -0.42
+  },
+  "cameras": {
+    "Wide": {
+      "position": [
+        3.65,
+        2.57,
+        4.62
+      ],
+      "target": [
+        0,
+        0.72,
+        0.68
+      ],
+      "verticalFov": 44
+    },
+    "Lens": {
+      "position": [
+        0,
+        1.055,
+        3.08
+      ],
+      "diagonalOffsetX": 1.12,
+      "target": [
+        0,
+        0.94,
+        0
+      ],
+      "verticalFov": 50
+    }
+  }
+}

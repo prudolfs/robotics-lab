@@ -2,8 +2,9 @@ import { useGLTF } from '@react-three/drei/webgpu'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/webgpu'
 import { Component, type ReactNode, useEffect, useMemo, useState } from 'react'
 import * as T from 'three/webgpu'
-import { concrete } from './floor.js'
-import { proxy, sample } from './motion'
+import manifest from '../../../assets/flux-motion/manifest.json'
+import { concrete, weather } from './floor.js'
+import { contact, sample, skater } from './motion'
 import { usePlayer } from './player'
 import { fps } from './simulation'
 
@@ -16,9 +17,48 @@ const state = {
 	frames: [] as number[],
 	ready: false,
 }
+function contactShadows() {
+	const data = new Uint8Array(64 * 64 * 4)
+	for (let i = 0; i < 4096; i++) {
+		const distance = (((i % 64) - 31.5) ** 2 + (Math.floor(i / 64) - 31.5) ** 2) / 1024
+		data[i * 4 + 3] = 255 * Math.max(0, 1 - distance) ** 3
+	}
+	const map = new T.DataTexture(data, 64, 64)
+	map.magFilter = T.LinearFilter
+	map.needsUpdate = true
+	const plane = new T.PlaneGeometry(1, 1)
+	const group = new T.Group()
+	const meshes = [0, -1, 1].map((side) => {
+		const mesh = new T.Mesh(
+			plane,
+			new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+		)
+		mesh.rotation.x = -Math.PI / 2
+		mesh.scale.set(side ? 0.35 : 1.55, side ? 0.55 : 0.62, 1)
+		group.add(mesh)
+		return { mesh, side }
+	})
+	return {
+		group,
+		apply(p: ReturnType<typeof sample>) {
+			for (const { mesh, side } of meshes) {
+				const point = side ? contact(p, side) : new T.Vector3(p.deckX, p.height - 0.09, 0)
+				mesh.position.set(point.x, 0.007, p.lane + p.roles.face * point.z)
+				mesh.material.opacity = 0.58 * Math.exp(-10 * point.y)
+			}
+		},
+		dispose() {
+			map.dispose()
+			plane.dispose()
+			for (const { mesh } of meshes) mesh.material.dispose()
+		},
+	}
+}
 function Stage({ ready }: { ready: () => void }) {
+	const shadows = useMemo(contactShadows, [])
 	const renderer = useThree((s) => s.renderer) as T.WebGPURenderer
 	const { scene: source, cameras } = useGLTF('/garage.glb')
+	const { scene: rider } = useGLTF('/skater.glb')
 	const garage = useMemo(() => source.clone(), [source])
 	const [wide, lens] = ['Wide', 'Lens'].map(
 		(name) => cameras.find((c) => c.name === name) as T.Camera,
@@ -27,16 +67,27 @@ function Stage({ ready }: { ready: () => void }) {
 		const slab = garage.getObjectByName('Floor') as T.Mesh
 		slab.material = concrete()
 		slab.receiveShadow = true
+		for (const name of ['Bands', 'Beams', 'Piers', 'Slab', 'Bays', 'Base']) {
+			const m = garage.getObjectByName(name) as T.Mesh
+			m.material = weather((m.material as T.MeshStandardMaterial).color)
+		}
+		garage.traverse((obj) => {
+			if (obj.name.startsWith('Tripod') || obj.name === 'Piers' || obj.name === 'Gate')
+				obj.castShadow = true
+			if (obj.name === 'Services_fff1cd')
+				(obj as T.Mesh).material = new T.MeshBasicMaterial({ color: 0xfff3ce })
+		})
 		const tube = garage.getObjectByName('Tube') as T.Mesh
 		tube.material = new T.MeshBasicMaterial({ color: 0xfff6da })
-		const actor = proxy()
+		const actor = skater(rider)
 		actor.root.traverse((m) => {
 			m.castShadow = true
 		})
-		const key = new T.DirectionalLight(0xffefd7, 1.45)
-		key.position.set(-1, 6, 2)
+		const key = new T.DirectionalLight(0xffeed9, 1.03)
+		key.position.set(-2, 6, 2)
 		key.castShadow = true
-		key.shadow.mapSize.set(1024, 1024)
+		key.shadow.mapSize.set(2048, 2048)
+		key.shadow.radius = 3
 		key.shadow.normalBias = 0.009
 		const target = new T.RenderTarget(960, 540, { samples: 4 })
 		target.texture.colorSpace = T.SRGBColorSpace
@@ -47,14 +98,15 @@ function Stage({ ready }: { ready: () => void }) {
 			.filter((o) => /^(Tripod|Phone|Post)/.test(o.name))
 			.map((o) => ({ o, base: o.position.clone() }))
 		return { actor, key, target, quad, rig }
-	}, [garage])
+	}, [garage, rider])
 	useEffect(() => {
 		ready()
 		return () => {
+			shadows.dispose()
 			target.dispose()
 			;(quad.material as T.Material).dispose()
 		}
-	}, [ready, target, quad])
+	}, [ready, target, quad, shadows])
 	useFrame(
 		({ scene, size }, delta) => {
 			const elapsed = performance.now() / 1000
@@ -66,13 +118,14 @@ function Stage({ ready }: { ready: () => void }) {
 				? sample(time, state.time === null ? elapsed % 4 >= 2 : state.bail)
 				: sample(frame / fps, take.result === 'Bailed', config)
 			const diagonal = !probe && config.tripod === 'Diagonal'
-			const shift = diagonal ? 1.12 : 0
+			const shift = diagonal ? manifest.cameras.Lens.diagonalOffsetX : 0
 			for (const { o, base } of rig) o.position.set(base.x + shift, base.y, base.z)
 			lens.position.x = shift
 			lens.lookAt(0, 0.94, pose.lane)
 			const inset = !probe && view === 'Inset' && !clean
 			const canvas = renderer.domElement as HTMLCanvasElement
 			actor.apply(pose)
+			shadows.apply(pose)
 			const before = performance.now()
 			if (probe ? state.dual : inset) {
 				renderer.setRenderTarget(target)
@@ -132,13 +185,17 @@ function Stage({ ready }: { ready: () => void }) {
 	return (
 		<>
 			<primitive object={garage} />
+			<primitive object={shadows.group} />
 			<primitive object={actor.root} />
 			<primitive object={key} />
-			<hemisphereLight args={[0xfff8ef, 0xb7caff, 0.72]} />
+			<hemisphereLight args={[0xe0edff, 0xb9c7e4, 0.84]} />
 			{[-6, -3, 0, 3, 6].map((x) => (
-				<pointLight key={x} position={[x, 2.95, -1]} args={[0xffe6bc, 12, 5]} />
+				<pointLight key={x} position={[x, 2.95, -1]} args={[0xffe6c6, 10, 5]} />
 			))}
-			<fog attach="fog" args={[0x24232a, 4, 19]} />
+			<directionalLight position={[2, 4, -4]} color={0xbcdcff} intensity={0.75} />
+			<pointLight position={[0, 2.1, -6]} args={[0x9adfff, 24, 7]} />
+			<pointLight position={[0.5, 1.75, 2.1]} args={[0xffe5c4, 6, 3.6]} />
+			<fog attach="fog" args={[0x1e2836, 4, 18]} />
 		</>
 	)
 }

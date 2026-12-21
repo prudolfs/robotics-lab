@@ -31,6 +31,8 @@
 	--color-destructive: var(--destructive);
 }
 @theme inline {
+	--color-popover: #212d3e;
+	--color-popover-foreground: var(--foreground);
 	--color-input: var(--border);
 	--color-accent: var(--secondary);
 	--color-accent-foreground: var(--foreground);
@@ -42,12 +44,10 @@ body {
 	font-size: 14px;
 }
 button,
-input[type="range"],
-select {
+input[type="range"] {
 	cursor: pointer;
 }
-button:disabled,
-select:disabled {
+button:disabled {
 	cursor: default;
 }
 .shell {
@@ -171,7 +171,7 @@ h2 {
 	padding: 5px 9px;
 }
 .camera-label {
-	bottom: 14px;
+	top: 14px;
 	left: 14px;
 }
 .inset {
@@ -242,7 +242,7 @@ aside form {
 	background: #293e56;
 }
 aside .choices,
-aside [data-slot="native-select-wrapper"] {
+aside [data-slot="select-trigger"] {
 	width: 100%;
 }
 aside .choices button {
@@ -312,6 +312,7 @@ figcaption {
 		padding-inline: 6px;
 	}
 	.camera-label {
+		top: auto;
 		bottom: 6px;
 		left: 6px;
 		font-size: 10px;

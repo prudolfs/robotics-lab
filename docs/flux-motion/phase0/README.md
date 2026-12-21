@@ -32,8 +32,6 @@ One unit equals one metre. Blender (X, Y, Z) maps to browser (X, Z, −Y). Trave
 
 Each run drops 30 warmup frames and samples 180 animated frames at DPR 1 without readback. CPU submission measures time around render calls. GPU execution can continue asynchronously. Both runs held 60 Hz. Start with 960 × 540 every frame for this proxy and remeasure with final assets.
 
-## Reproduce locally
+## Historical captures
 
-From the repository root after pnpm install, run `pnpm -C apps/flux-motion dev` for the wide animation or `pnpm -C apps/flux-motion capture` to build, start a temporary loopback preview and refresh the paired stills and timings in Chrome.
-
-To regenerate the [GLB](../../../apps/flux-motion/public/garage.glb) and replace the blockout, run `blender -b --python-exit-code 1 -P scripts/flux-motion/build.py` with Blender 5.3.1. The optional `python3 scripts/flux-motion/mcp.py` inspects the saved library through Blender MCP without loading it into the open scene.
+These measurements and stills describe the phase 0 blockout. [Phase 2](../phase2/README.md) replaced the runtime assets and Blender generator. The probe command uses the current assets and overwrites the files in this directory. Use the phase 2 promo command for the latest review.

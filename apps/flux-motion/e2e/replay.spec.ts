@@ -52,8 +52,10 @@ test('draft settings and probabilities apply only on new takes', async ({ page }
 	await expect(page.getByRole('img')).toHaveAccessibleName(
 		'Right foot leads · Right pops nose · Left flicks',
 	)
-	await page.getByLabel('Lane', { exact: true }).selectOption('Far side')
-	await page.getByLabel('Tripod').selectOption('Diagonal')
+	await page.getByRole('combobox', { name: 'Lane' }).click()
+	await page.getByRole('option', { name: 'Far side' }).click()
+	await page.getByRole('combobox', { name: 'Tripod' }).click()
+	await page.getByRole('option', { name: 'Diagonal' }).click()
 	await chance.press('Home')
 	await button('Replay').click()
 	await expect(page.getByText('Landed', { exact: true })).toBeVisible()
@@ -72,7 +74,7 @@ test('draft settings and probabilities apply only on new takes', async ({ page }
 test('missing WebGPU is explicit', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
 	await page.goto('/')
-	await expect(page.locator('output')).toContainText('WebGPU unavailable')
+	await expect(page.locator('.screen output')).toContainText('WebGPU unavailable')
 	await expect(page.locator('canvas')).toHaveCount(0)
 })
 
@@ -101,4 +103,29 @@ test('all eight diagrams follow the submitted setup at narrow widths', async ({ 
 		}
 	}
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('Base UI menus support keyboard trick selection and both clean camera presets', async ({
+	page,
+}) => {
+	await page.goto('/')
+	const canvas = page.locator('canvas')
+	await expect(canvas).toHaveAttribute('data-phone', '117')
+	const menu = page.getByRole('combobox', { name: 'Trick' })
+	await menu.focus()
+	await page.keyboard.press('Enter')
+	await expect(page.getByRole('option')).toHaveCount(8)
+	await page.keyboard.press('End')
+	await page.keyboard.press('Enter')
+	await expect(menu).toContainText('360 flip')
+	await page.getByText('New take').click()
+	await expect(page.locator('.camera-label')).toContainText('360 flip')
+	await page.getByRole('button', { name: 'Scoop' }).click()
+	await page.getByRole('button', { name: /Clean view/ }).click()
+	await page.keyboard.press('p')
+	await expect(canvas).toHaveAttribute('data-phone', '89')
+	await expect(canvas).toHaveAttribute('data-wide', '')
+	await page.keyboard.press('w')
+	await expect(canvas).toHaveAttribute('data-wide', '89')
+	await expect(canvas).toHaveAttribute('data-phone', '')
 })
