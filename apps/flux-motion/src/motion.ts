@@ -10,19 +10,24 @@ import {
 	Vector3,
 } from 'three/webgpu'
 
+import { defaults, resolve, type Settings } from './simulation'
+
 const { sin, cos, PI, max, min } = Math
 const ramp = (t: number, a: number, b: number) => min(1, max(0, (t - a) / (b - a)))
-export function sample(t: number, bail: boolean) {
+export function sample(t: number, bail: boolean, config: Settings = defaults) {
+	const roles = resolve(config)
 	const air = ramp(t, 0.72, 1.3)
 	const lift = 4 * air * (1 - air)
 	const miss = bail ? ramp(t, 1.02, 1.37) : 0
 	const x = 1.6 * (t - 1)
 	const pitch = 0.63 * sin(PI * ramp(t, 0.65, 0.93))
 	return {
-		x: bail ? min(x, 0.592) - 0.55 * miss : x,
-		deckX: x + 0.45 * miss * miss,
+		roles,
+		lane: config.lane === 'Center' ? 0 : -0.42,
+		x: roles.travel * (bail ? min(x, 0.592) - 0.55 * miss : x),
+		deckX: roles.travel * (x + 0.45 * miss * miss),
 		miss,
-		pitch,
+		pitch: -roles.popSide * pitch,
 		height: 0.09 + 0.49 * lift + 0.32 * sin(pitch) * (1 - ramp(t, 0.72, 0.95)),
 		roll: -2 * PI * ramp(t, 0.8, 1.15),
 		lift,
@@ -84,6 +89,8 @@ export function proxy() {
 	}))
 	function apply(p: ReturnType<typeof sample>) {
 		const { x, lift, crouch, miss, pitch, flick } = p
+		root.scale.z = p.roles.face
+		root.position.z = p.lane
 		deck.position.set(p.deckX, p.height, 0)
 		deck.rotation.set(p.roll, 0, pitch, 'ZXY')
 		const hip = 0.978 + 0.32 * lift - 0.31 * crouch - 0.1 * miss
@@ -91,15 +98,19 @@ export function proxy() {
 		const lean = 0.18 + crouch * 0.68 + 0.27 * lift + 0.31 * miss
 		torso.rotation.x = lean
 		torso.position.set(x, hip + 0.28 * cos(lean), z + 0.28 * sin(lean))
-		head.position.set(x + 0.045, hip + 0.61 * cos(lean) + 0.065, z + 0.61 * sin(lean))
+		head.position.set(
+			x + p.roles.travel * 0.045,
+			hip + 0.61 * cos(lean) + 0.065,
+			z + 0.61 * sin(lean),
+		)
 		cap.position.copy(head.position).y += 0.038
-		brim.position.copy(cap.position).add(new Vector3(0.105, 0, 0.063))
+		brim.position.copy(cap.position).add(new Vector3(p.roles.travel * 0.105, 0, 0.063))
 		for (const { s, thigh, calf, knee, shoe, sleeve, arm, hand } of sides) {
-			const offset = s * (0.247 + 0.086 * flick + 0.095 * miss)
+			const offset = s * ((s === p.roles.popSide ? 0.275 : 0.218) + 0.086 * flick + 0.095 * miss)
 			const foot = new Vector3(
 				x + offset * cos(pitch),
 				p.height + 0.065 + offset * sin(pitch) + 0.134 * flick - 0.106 * miss,
-				z + 0.045 + (s > 0 ? -0.19 * flick : 0.03 * flick) + s * 0.14 * miss,
+				z + 0.045 + (s !== p.roles.popSide ? -0.19 * flick : 0.03 * flick) + s * 0.14 * miss,
 			)
 			shoe.position.copy(foot)
 			shoe.rotation.set(0, 0.15 * s, pitch)

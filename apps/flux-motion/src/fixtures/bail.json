@@ -1,0 +1,35 @@
+{
+	"version": 1,
+	"motion": "kickflip-1",
+	"asset": "garage-1",
+	"seed": 435,
+	"attempt": 2,
+	"settings": {
+		"stance": "Regular",
+		"setup": "Normal",
+		"trick": "Kickflip",
+		"chance": 75,
+		"lane": "Center",
+		"tripod": "Side on"
+	},
+	"result": "Bailed",
+	"wide": "Garage",
+	"events": [
+		{
+			"name": "Pop",
+			"frame": 86
+		},
+		{
+			"name": "Flick",
+			"frame": 96
+		},
+		{
+			"name": "Step off",
+			"frame": 123
+		},
+		{
+			"name": "Bail",
+			"frame": 165
+		}
+	]
+}

@@ -1,0 +1,35 @@
+{
+	"version": 1,
+	"motion": "kickflip-1",
+	"asset": "garage-1",
+	"seed": 435,
+	"attempt": 1,
+	"settings": {
+		"stance": "Regular",
+		"setup": "Normal",
+		"trick": "Kickflip",
+		"chance": 75,
+		"lane": "Center",
+		"tripod": "Side on"
+	},
+	"result": "Landed",
+	"wide": "Garage",
+	"events": [
+		{
+			"name": "Pop",
+			"frame": 86
+		},
+		{
+			"name": "Flick",
+			"frame": 96
+		},
+		{
+			"name": "Catch",
+			"frame": 139
+		},
+		{
+			"name": "Land",
+			"frame": 156
+		}
+	]
+}

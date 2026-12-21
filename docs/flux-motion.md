@@ -2,7 +2,7 @@
 
 > Implementation plan for a local Robotics Lab workbench and a teaser for Flux Motion. One skater practices flatground tricks in an underground parking garage while a phone on a tripod films the session.
 >
-> Status — [Phase 0 complete](flux-motion/phase0/README.md), ready for review. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
+> Status — [Phase 0](flux-motion/phase0/README.md) and [Phase 1](flux-motion/phase1/README.md) complete. Workbench ready for review. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
 
 ## Experience
 
@@ -102,12 +102,12 @@ Review gate — Save the blockout, renderer evidence and both camera captures un
 
 ### Phase 1 — Workbench and deterministic replay
 
-- [ ] Scaffold the browser app, pnpm commands and TanStack Router. Build the two-view layout and right-side controls with shadcn/ui Base Nova and accessible Lucide icon buttons.
-- [ ] Draw and integrate the top-down deck and shoe SVGs. Verify that every stance and setup diagram agrees with the animation’s foot roles, travel direction and pop end.
-- [ ] Wire TanStack Form and Zod into take setup. Add the Zustand store for shared playback and camera state and test that navigation preserves the paused take.
-- [ ] Implement the fixed-step take timeline, regular/goofy stance and normal/nollie/switch/fakie mapping. Document foot roles, pop ends and travel directions.
-- [ ] Implement seeded outcomes, success chance endpoints, same-take replay, fresh takes, placement presets, scrubbing, frame stepping and slow motion. Preserve the current take when settings change.
-- [ ] Version the take fixtures and review the kickflip land and bail sequences. Test stance/setup mapping, slider endpoints, replay and consistent camera timing with Vitest and Playwright.
+- [x] Scaffold the browser app, pnpm commands and TanStack Router. Build the two-view layout and right-side controls with shadcn/ui Base Nova and accessible Lucide icon buttons.
+- [x] Draw and integrate the top-down deck and shoe SVGs. Verify that every stance and setup diagram agrees with the animation’s foot roles, travel direction and pop end.
+- [x] Wire TanStack Form and Zod into take setup. Add the Zustand store for shared playback and camera state and test that navigation preserves the paused take.
+- [x] Implement the fixed-step take timeline, regular/goofy stance and normal/nollie/switch/fakie mapping. Document foot roles, pop ends and travel directions.
+- [x] Implement seeded outcomes, success chance endpoints, same-take replay, fresh takes, placement presets, scrubbing, frame stepping and slow motion. Preserve the current take when settings change.
+- [x] Version the take fixtures and review the kickflip land and bail sequences. Test stance/setup mapping, slider endpoints, replay and consistent camera timing with Vitest and Playwright.
 
 Review gate — Demonstrate the same kickflip take from both cameras with keyboard-accessible controls and a repeatable recording.
 

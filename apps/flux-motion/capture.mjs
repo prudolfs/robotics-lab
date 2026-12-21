@@ -7,7 +7,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 try {
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-	const url = server.resolvedUrls.local[0]
+	const url = new URL('?probe', server.resolvedUrls.local[0]).href
 	const errors = []
 	page.on('pageerror', (e) => errors.push(e.message))
 	page.on('console', (m) => {
