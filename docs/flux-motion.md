@@ -2,7 +2,7 @@
 
 > Implementation plan for a local Robotics Lab workbench and a teaser for Flux Motion. One skater practices flatground tricks in an underground parking garage while a phone on a tripod films the session.
 >
-> Status — planned. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
+> Status — [Phase 0 complete](flux-motion/phase0/README.md), ready for review. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
 
 ## Experience
 
@@ -93,10 +93,10 @@ Reuse the local Playwright and video capture patterns from [Warehouse](../script
 
 ### Phase 0 — Scene and rendering feasibility
 
-- [ ] Block out the compact garage from the supplied photo references in a separate Blender scene. Include the low ceiling, striped columns, light rhythm, clear approach lane and both fixed camera views. Define world units, lane markers and the phone lens transform.
-- [ ] Animate a proxy skater and board through one clean kickflip and one bail. Verify that the pop, deck rotation, catch and outcome read in both views.
-- [ ] Probe Three.js, React Three Fiber and Drei on actual WebGPU. Pin a compatible combination, verify renderer capability handling and test one TSL garage material.
-- [ ] Render both cameras from one pose sample and export a synchronized phone frame. Measure frame timings with one and two views and save a local test capture.
+- [x] Block out the compact garage from the supplied photo references in a separate Blender scene. Include the low ceiling, striped columns, light rhythm, clear approach lane and both fixed camera views. Define world units, lane markers and the phone lens transform.
+- [x] Animate a proxy skater and board through one clean kickflip and one bail. Verify that the pop, deck rotation, catch and outcome read in both views.
+- [x] Probe Three.js, React Three Fiber and Drei on actual WebGPU. Pin a compatible combination, verify renderer capability handling and test one TSL garage material.
+- [x] Render both cameras from one pose sample and export a synchronized phone frame. Measure frame timings with one and two views and save a local test capture.
 
 Review gate — Save the blockout, renderer evidence and both camera captures under `docs/flux-motion/phase0/` for review before Phase 1.
 

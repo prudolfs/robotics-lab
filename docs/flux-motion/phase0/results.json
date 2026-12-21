@@ -1,0 +1,29 @@
+{
+  "chrome": "159.0.8154.113",
+  "gpu": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "fallback": false,
+    "ready": true
+  },
+  "backend": "WebGPU",
+  "missingGpu": "WebGPU unavailable. A compatible GPU and browser are required.",
+  "timings": [
+    {
+      "dual": false,
+      "submissionMedianMs": 1.8999999985098839,
+      "submissionP95Ms": 2.599999997764826,
+      "mean": 16.666111111111203,
+      "p50": 16.699999999999715,
+      "p95": 16.700000000001047
+    },
+    {
+      "dual": true,
+      "submissionMedianMs": 2.199999999254942,
+      "submissionP95Ms": 3,
+      "mean": 16.6666666666668,
+      "p50": 16.70000000000016,
+      "p95": 16.799999999999926
+    }
+  ]
+}
