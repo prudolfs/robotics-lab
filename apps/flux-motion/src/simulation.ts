@@ -7,8 +7,8 @@ export const settings = z.object({
 	setup: z.enum(['Normal', 'Nollie', 'Switch', 'Fakie']),
 	trick: z.enum(tricks),
 	chance: z.int().min(0).max(100),
-	lane: z.enum(['Center', 'Far side']),
-	tripod: z.enum(['Side on', 'Diagonal']),
+	lane: z.enum(['Left', 'Center', 'Right']),
+	tripod: z.int().min(0).max(360),
 })
 export type Settings = z.infer<typeof settings>
 export const defaults: Settings = {
@@ -17,7 +17,7 @@ export const defaults: Settings = {
 	trick: 'Kickflip',
 	chance: 75,
 	lane: 'Center',
-	tripod: 'Side on',
+	tripod: 0,
 }
 export function resolve({ stance, setup }: Pick<Settings, 'stance' | 'setup'>) {
 	const regular = (stance === 'Regular') !== (setup === 'Switch')
@@ -37,36 +37,72 @@ export function resolve({ stance, setup }: Pick<Settings, 'stance' | 'setup'>) {
 		lead: travel === 1 ? front : back,
 	}
 }
-export const frameSchema = z.int().min(0).max(end)
+const recoveryEnd = 336
+export const frameSchema = z.int().min(0).max(recoveryEnd)
+export const bails = ['Under-rotation', 'Kick-away', 'Shoulder flip', 'Crash'] as const
+export type Bail = (typeof bails)[number]
+export const endFrame = (bail: Bail | null) => (bail === 'Shoulder flip' ? recoveryEnd : end)
 const event = z.object({
-	name: z.enum(['Pop', 'Scoop', 'Flick', 'Catch', 'Step off', 'Land', 'Bail']),
+	name: z.enum([
+		'Pop',
+		'Slide',
+		'Scoop',
+		'Flick',
+		'Catch',
+		'Step off',
+		'Kick away',
+		'Slip',
+		'Hands',
+		'Elbows',
+		'Flip',
+		'Feet down',
+		'Recover',
+		'Land',
+		'Bail',
+	]),
 	frame: frameSchema,
 })
-export const takeSchema = z.object({
-	version: z.literal(1),
-	motion: z.literal('flatground-3'),
-	asset: z.literal('garage-5'),
-	seed: z.uint32(),
-	attempt: z.int().positive(),
-	settings,
-	result: z.enum(['Landed', 'Bailed']),
-	wide: z.literal('Garage'),
-	events: z.array(event),
-})
+export const takeSchema = z
+	.object({
+		version: z.literal(2),
+		bail: z.enum(bails).nullable(),
+		motion: z.literal('flatground-4'),
+		asset: z.literal('garage-6'),
+		seed: z.uint32(),
+		attempt: z.int().positive(),
+		settings,
+		result: z.enum(['Landed', 'Bailed']),
+		wide: z.literal('Garage'),
+		events: z.array(event),
+	})
+	.refine(
+		(t) => (t.bail === null) === (t.result === 'Landed'),
+		'Outcome and bail animation must agree',
+	)
 export type Take = z.infer<typeof takeSchema>
-export function makeTake(input: Settings, attempt: number, seed = 435) {
-	const config = settings.parse(input)
-	// Mix the take index into a 32-bit seed once. Division keeps the draw below one.
+// Use separate seeded draws for success and choreography so changing the
+// probability does not bias the kind of miss or reroll a replay.
+function draw(seed: number, attempt: number) {
 	let n = seed + Math.imul(attempt, 0x9e3779b9)
 	n = Math.imul(n ^ (n >>> 16), 0x7feb352d)
 	n = Math.imul(n ^ (n >>> 15), 0x846ca68b)
-	const draw = ((n ^ (n >>> 16)) >>> 0) / 4294967296
+	return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32
+}
+export const crashFrames = { hands: 188, seat: 197, elbows: 209 } as const
+export function makeTake(input: Settings, attempt: number, seed = 435) {
+	const config = settings.parse(input)
 	const profile = profiles[config.trick]
-	const land = draw < config.chance / 100
+	const variants = config.trick === 'Ollie' ? bails.slice(1) : bails
+	const bail =
+		draw(seed, attempt) < config.chance / 100
+			? null
+			: variants[Math.floor(draw(seed + 0x85ebca6b, attempt) * variants.length)]
+	const land = bail === null
 	return takeSchema.parse({
-		version: 1,
-		motion: 'flatground-3',
-		asset: 'garage-5',
+		version: 2,
+		bail,
+		motion: 'flatground-4',
+		asset: 'garage-6',
 		seed,
 		attempt,
 		settings: config,
@@ -74,15 +110,51 @@ export function makeTake(input: Settings, attempt: number, seed = 435) {
 		result: land ? 'Landed' : 'Bailed',
 		events: [
 			{ name: 'Pop', frame: 86 },
-			{ name: profile.spin ? 'Scoop' : 'Flick', frame: profile.start },
-			{ name: land ? 'Catch' : 'Step off', frame: land ? profile.catchFrame : 123 },
-			{ name: land ? 'Land' : 'Bail', frame: land ? 156 : 165 },
+			{ name: profile.spin ? 'Scoop' : profile.roll ? 'Flick' : 'Slide', frame: profile.start },
+			bail === 'Under-rotation'
+				? { name: 'Step off', frame: 123 }
+				: { name: 'Catch', frame: profile.catchFrame },
+			...(bail === 'Shoulder flip'
+				? [
+						{ name: 'Bail', frame: 174 },
+						{ name: 'Flip', frame: 218 },
+						{ name: 'Feet down', frame: 255 },
+						{ name: 'Recover', frame: 311 },
+					]
+				: [
+						...(bail === 'Kick-away'
+							? [{ name: 'Kick away', frame: profile.catchFrame + 2 }]
+							: bail === 'Crash'
+								? [
+										{ name: 'Slip', frame: 156 },
+										{ name: 'Hands', frame: crashFrames.hands },
+									]
+								: []),
+						{
+							name: land ? 'Land' : 'Bail',
+							frame: land
+								? 156
+								: bail === 'Crash'
+									? crashFrames.seat
+									: bail === 'Kick-away'
+										? 173
+										: 165,
+						},
+						...(bail === 'Crash' ? [{ name: 'Elbows', frame: crashFrames.elbows }] : []),
+					]),
 		],
 	})
 }
-export function advance(frame: number, remainder: number, seconds: number, speed: number) {
+export function advance(
+	frame: number,
+	remainder: number,
+	seconds: number,
+	speed: number,
+	bail: Bail | null = null,
+) {
+	const limit = endFrame(bail)
 	const elapsed = remainder + seconds * fps * speed
 	const ticks = Math.floor(elapsed + 1e-9)
-	const next = Math.min(end, frame + ticks)
-	return { frame: next, remainder: next === end ? 0 : elapsed - ticks, playing: next < end }
+	const next = Math.min(limit, frame + ticks)
+	return { frame: next, remainder: next === limit ? 0 : elapsed - ticks, playing: next < limit }
 }

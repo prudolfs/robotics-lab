@@ -41,10 +41,12 @@ Both runs used the same Mac, Apple Metal 3 and Chrome 159.0.8154.113. Each view 
 
 The skater GLB grew from 1.66 to 1.96 MB. The deck uses perimeter strips for the veneers and the generator reduces segment counts for small details. Both runs sustained about 60 fps here. These measurements cover the simulated Phone view on the Mac.
 
-## Local verification
+## Local verification at Phase 2.5
+
+These results are archived. Current captures go to [Phase 2.7](../phase2.7/README.md).
 
 - Run `pnpm assets:flux` to regenerate the Blender scene, GLBs and manifest. Save manual Blender edits separately first.
 - Run `pnpm test:flux` and `pnpm test:e2e:flux` for the simulation and browser checks. The motion tests check sole anchors and wheel clearance across 241 frames of both outcomes for all 64 trick and stance combinations. Individual cloth and shoe vertices can still intersect in extreme poses.
 - Run `pnpm review:flux` for eight contact sheets in `.temp/flux-motion/matrix/`. The visual review covered pop, rotation, catch, landing, step-off and separation for each combination.
-- Run `pnpm -C apps/flux-motion capture --compare` for matching stills and timings. The baseline uses the Phase 2 assets and motion from `45e287b` with the comparison script from this phase. The current build writes to `after/`.
+- Run `pnpm -C apps/flux-motion capture --compare` for matching stills and timings. The baseline uses the Phase 2 assets and motion from `45e287b` with the comparison script from this phase. The Phase 2.5 build writes to `after/`.
 - Run `pnpm promo:flux` for the video, capture settings and full-size stills.

@@ -2,7 +2,7 @@
 
 import json
 import sys
-from math import cos, pi, radians, sin, tan
+from math import radians, tan
 from pathlib import Path
 
 import bmesh
@@ -72,18 +72,6 @@ for i in range(23):
 for x in (-2, 0, 2):
     for z in (-1, 1):
         box("Marks", "dba851", x, 0.003, z, 0.28, 0.006, 0.055)
-box("Phone", steel, 0, 1.04, 3.1, 0.19, 0.1, 0.022)
-box("Post", steel, 0, 0.85, 3.1, 0.035, 0.38, 0.035)
-for i in range(3):
-    angle = 2 * pi * i / 3
-    a, b = point(0, 0.76, 3.1), point(0.4 * cos(angle), 0.01, 3.1 + 0.4 * sin(angle))
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=10, radius=0.014, depth=(b - a).length, location=(a + b) / 2
-    )
-    leg = bpy.context.object
-    leg.rotation_euler = (a - b).to_track_quat("Z", "Y").to_euler()
-    leg.name = "Tripod"
-
 for (name, color), bm in batches.items():
     data = bpy.data.meshes.new(name)
     bm.to_mesh(data)
@@ -96,10 +84,6 @@ for (name, color), bm in batches.items():
         "Base Color"
     ].default_value = mat.diffuse_color
     data.materials.append(mat)
-    if name == "Post":
-        for leg in scene.objects:
-            if leg.name.startswith("Tripod"):
-                leg.data.materials.append(mat)
 
 for name, pos, target, fov in [
     ("Wide", (3.65, 2.57, 4.62), (0, 0.72, 0.68), 44),
@@ -110,12 +94,15 @@ for name, pos, target, fov in [
     obj = bpy.data.objects.new(name, cam)
     scene.collection.objects.link(obj)
     obj.location = point(*pos)
-    obj.rotation_euler = (point(*target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+    obj.rotation_euler = (
+        (point(*target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+    )
     if name == "Wide":
         scene.camera = obj
 
 sys.path.insert(0, str(Path(__file__).parent))
 from models import board, clothes, detail
+from surface import shade_parts
 
 assets = root / "assets/flux-motion"
 assets.mkdir(exist_ok=True, parents=True)
@@ -134,8 +121,8 @@ def export(name):
 
 
 export("garage")
-clothes()
-board()
+shade_parts(clothes())
+shade_parts(board())
 bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=str(assets / "session.blend"), compress=True)
 for obj in scene.objects:
@@ -146,11 +133,12 @@ for obj in scene.objects:
 bpy.ops.export_scene.gltf(
     filepath=str(public / "skater.glb"),
     use_selection=True,
+    export_vertex_color="ACTIVE",
     export_animations=False,
     export_yup=True,
 )
 manifest = {
-    "revision": "garage-5",
+    "revision": "garage-6",
     "units": "metres",
     "up": "+Y",
     "nose": "+X",
@@ -158,21 +146,42 @@ manifest = {
         "node": "Board",
         "pivot": [0, 0, 0],
         "gripY": 0.015,
+        "length": 0.848,
+        "width": 0.21,
+        "kickStart": 0.234,
+        "noseSlope": 0.345,
+        "tailSlope": 0.325,
+        "kickEase": 0.035,
+        "invertedY": 0.070,
         "wheelRadius": 0.03,
         "wheels": {
             o.name: [round(c, 4) for c in (o.location.x, o.location.z, -o.location.y)]
             for o in scene.objects
             if o.name.startswith("Roller") and o.type == "EMPTY"
         },
-        "contacts": {"pop": [0.275, 0.015, 0], "guide": [0.218, 0.015, 0]},
+        "contacts": {
+            "nose": [0.342, 0.015 + 0.108**2 / 0.143 * 0.345, 0],
+            "pop": [0.342, 0.015 + 0.108**2 / 0.143 * 0.325, 0],
+            "guide": [0.164, 0.015, 0],
+        },
         "contactAxis": "multiply pop X by popSide and guide X by -popSide",
     },
-    "lane": {"markers": [-2, 0, 2], "edges": [-1, 1], "center": 0, "far": -0.42},
+    "lane": {
+        "markers": [-2, 0, 2],
+        "edges": [-1, 1],
+        "center": 0,
+        "left": -0.42,
+        "right": 0.42,
+    },
     "cameras": {
-        "Wide": {"position": [3.65, 2.57, 4.62], "target": [0, 0.72, 0.68], "verticalFov": 44},
+        "Wide": {
+            "position": [3.65, 2.57, 4.62],
+            "target": [0, 0.72, 0.68],
+            "verticalFov": 44,
+        },
         "Lens": {
             "position": [0, 1.055, 3.08],
-            "diagonalOffsetX": 1.12,
+            "orbitRadius": 3.08,
             "target": [0, 0.94, 0],
             "verticalFov": 50,
         },

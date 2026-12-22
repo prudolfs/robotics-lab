@@ -1,0 +1,120 @@
+{
+  "fixture": {
+    "version": 2,
+    "motion": "flatground-4",
+    "asset": "garage-6",
+    "seed": 435,
+    "attempt": 1,
+    "settings": {
+      "stance": "Regular",
+      "setup": "Normal",
+      "trick": "Kickflip",
+      "chance": 75,
+      "lane": "Center",
+      "tripod": 0
+    },
+    "result": "Landed",
+    "wide": "Garage",
+    "events": [
+      {
+        "name": "Pop",
+        "frame": 86
+      },
+      {
+        "name": "Flick",
+        "frame": 96
+      },
+      {
+        "name": "Catch",
+        "frame": 139
+      },
+      {
+        "name": "Land",
+        "frame": 156
+      }
+    ],
+    "bail": null
+  },
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "sourceHz": 120,
+  "fps": 30,
+  "frames": 768,
+  "segments": [
+    {
+      "attempt": 2,
+      "setup": "Normal",
+      "result": "Under-rotation",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 3,
+      "setup": "Normal",
+      "result": "Kick-away",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 4,
+      "setup": "Normal",
+      "result": "Shoulder flip",
+      "view": "Phone",
+      "from": 60,
+      "to": 336,
+      "step": 2
+    },
+    {
+      "attempt": 7,
+      "setup": "Normal",
+      "result": "Crash",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 8,
+      "setup": "Normal",
+      "result": "Landed",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 9,
+      "setup": "Nollie",
+      "result": "Landed",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 10,
+      "setup": "Fakie",
+      "result": "Landed",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    },
+    {
+      "attempt": 11,
+      "setup": "Switch",
+      "result": "Landed",
+      "view": "Phone",
+      "from": 60,
+      "to": 240,
+      "step": 2
+    }
+  ],
+  "chrome": "159.0.8154.113"
+}

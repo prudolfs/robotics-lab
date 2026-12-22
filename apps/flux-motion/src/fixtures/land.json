@@ -1,7 +1,7 @@
 {
-	"version": 1,
-	"motion": "flatground-3",
-	"asset": "garage-5",
+	"version": 2,
+	"motion": "flatground-4",
+	"asset": "garage-6",
 	"seed": 435,
 	"attempt": 1,
 	"settings": {
@@ -10,7 +10,7 @@
 		"trick": "Kickflip",
 		"chance": 75,
 		"lane": "Center",
-		"tripod": "Side on"
+		"tripod": 0
 	},
 	"result": "Landed",
 	"wide": "Garage",
@@ -31,5 +31,6 @@
 			"name": "Land",
 			"frame": 156
 		}
-	]
+	],
+	"bail": null
 }

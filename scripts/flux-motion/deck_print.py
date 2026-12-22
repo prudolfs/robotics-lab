@@ -146,6 +146,12 @@ def paint(mat):
             abs(x - rng.uniform(410, 610)) < rng.uniform(12, 82)
         )
         wear[mask] += rng.uniform(0.14, 0.64)
+    # Four crescent-shaped wheel bites and grime around the mounting plates.
+    axle = abs(y - 514) - 250
+    edge = abs(x - 512) - 98
+    bite = np.exp(-((axle / 24) ** 2 + ((edge + axle**2 / 46) / 5) ** 2))
+    wear += bite * 0.82
+    rgb[:] *= (1 - 0.24 * np.exp(-((axle / 48) ** 2 + ((x - 512) / 46) ** 2)))[:, :, None]
     wear = np.clip(wear * (scuff + 0.3), 0, 1)[:, :, None]
     rgb[:] = rgb * (1 - wear) + wear * (215, 165, 104)
     rgb[:] = np.clip(rgb + (scuff[:, :, None] - 0.5) * 12, 0, 255) / 255
@@ -164,4 +170,4 @@ def unwrap(mesh):
     uv = mesh.uv_layers.new(name="Deck")
     for loop in mesh.loops:
         v = mesh.vertices[loop.vertex_index].co
-        uv.data[loop.index].uv = (0.5 + v.x / 0.81, 0.5 + v.y / 0.22)
+        uv.data[loop.index].uv = (0.5 + v.x / 0.848, 0.5 + v.y / 0.21)

@@ -1,9 +1,10 @@
 import { useGLTF } from '@react-three/drei/webgpu'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/webgpu'
 import { Component, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three/webgpu'
 import manifest from '../../../assets/flux-motion/manifest.json'
-import { concrete, weather } from './floor.js'
+import { concrete, truckMetal, weather } from './floor.js'
 import { contact, sample, skater } from './motion'
 import { usePlayer } from './player'
 import { fps } from './simulation'
@@ -37,6 +38,16 @@ function contactShadows() {
 			wheel: new T.Vector3(x, y, z),
 		})),
 	]
+	const crashPads = [-1, 0, 1].map((side) => {
+		const pad = new T.Mesh(
+			plane,
+			new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+		)
+		pad.rotation.x = -Math.PI / 2
+		pad.scale.set(side ? 0.27 : 0.64, side ? 0.61 : 0.47, 1)
+		group.add(pad)
+		return { pad, side }
+	})
 	const meshes = patches.map((patch) => {
 		const { side } = patch
 		const wheel = 'wheel' in patch ? patch.wheel : null
@@ -53,6 +64,17 @@ function contactShadows() {
 	return {
 		group,
 		apply(p: ReturnType<typeof sample>) {
+			for (const { pad, side } of crashPads) {
+				pad.visible = !!p.back
+				if (!p.back) continue
+				const { impact, elbows, reach } = p.back
+				pad.position.set(
+					p.x + side * 0.33,
+					0.007,
+					p.lane - p.roles.face * (side ? 0.46 + 0.12 * elbows : 0.31),
+				)
+				pad.material.opacity = side ? reach ** 6 * (0.18 + 0.48 * elbows) : 0.78 * impact
+			}
 			const rotation = new T.Euler(p.roll, p.yaw, p.pitch, 'YZX')
 			for (const { mesh, side, wheel } of meshes) {
 				if (wheel) {
@@ -70,6 +92,7 @@ function contactShadows() {
 		dispose() {
 			map.dispose()
 			plane.dispose()
+			for (const { pad } of crashPads) pad.material.dispose()
 			for (const { mesh } of meshes) mesh.material.dispose()
 		},
 	}
@@ -81,9 +104,9 @@ function Stage({ ready }: { ready: () => void }) {
 	const { scene: rider } = useGLTF('/skater.glb')
 	const garage = useMemo(() => source.clone(), [source])
 	const [wide, lens] = ['Wide', 'Lens'].map(
-		(name) => cameras.find((c) => c.name === name) as T.Camera,
+		(name) => cameras.find((c) => c.name === name) as T.PerspectiveCamera,
 	)
-	const { actor, target, key, quad, rig } = useMemo(() => {
+	const { actor, target, key, quad, rig, screen, metal } = useMemo(() => {
 		const slab = garage.getObjectByName('Floor') as T.Mesh
 		slab.material = concrete()
 		slab.receiveShadow = true
@@ -100,9 +123,12 @@ function Stage({ ready }: { ready: () => void }) {
 		const tube = garage.getObjectByName('Tube') as T.Mesh
 		tube.material = new T.MeshBasicMaterial({ color: 0xfff6da })
 		const actor = skater(rider)
+		const metal = truckMetal()
 		actor.root.traverse((m) => {
 			m.castShadow = true
 			m.receiveShadow = true
+			if (m instanceof T.Mesh && /^(Board|Roller)/.test(m.name) && m.material.metalness > 0)
+				m.material = metal
 		})
 		const key = new T.DirectionalLight(0xffeed9, 1.03)
 		key.position.set(-2, 6, 2)
@@ -115,19 +141,46 @@ function Stage({ ready }: { ready: () => void }) {
 		const quad = new T.QuadMesh(
 			new T.MeshBasicMaterial({ map: target.texture, depthTest: false, depthWrite: false }),
 		)
-		const rig = garage.children
-			.filter((o) => /^(Tripod|Phone|Post)/.test(o.name))
-			.map((o) => ({ o, base: o.position.clone() }))
-		return { actor, key, target, quad, rig }
+		// The exported stand includes geometry baked at the original lens position.
+		// Rotate every part together about the middle of the selected lane.
+		const rig = new T.Group()
+		const parts = new Map<T.Material, T.BufferGeometry[]>()
+		garage.updateMatrixWorld(true)
+		const mount = garage.getObjectByName('TripodMount')
+		const display = mount?.getObjectByName('Viewfinder')
+		if (!mount || !(display instanceof T.Mesh)) throw new Error('Missing tripod or phone display')
+		const screen = new T.Mesh(
+			display.geometry.clone().applyMatrix4(display.matrixWorld),
+			new T.MeshBasicMaterial({ map: target.texture }),
+		)
+		rig.add(screen)
+		mount.traverse((part) => {
+			if (!(part instanceof T.Mesh) || part === display) return
+			const geometry = part.geometry.clone().deleteAttribute('uv').applyMatrix4(part.matrixWorld)
+			const list = parts.get(part.material) ?? []
+			list.push(geometry)
+			parts.set(part.material, list)
+		})
+		garage.remove(mount)
+		for (const [material, geometries] of parts) {
+			const part = new T.Mesh(mergeGeometries(geometries), material)
+			part.castShadow = true
+			rig.add(part)
+		}
+		garage.add(rig)
+		return { actor, key, target, quad, rig, screen, metal }
 	}, [garage, rider])
 	useEffect(() => {
 		ready()
 		return () => {
+			metal.dispose()
+			screen.material.dispose()
+			for (const part of rig.children) if (part instanceof T.Mesh) part.geometry.dispose()
 			shadows.dispose()
 			target.dispose()
 			;(quad.material as T.Material).dispose()
 		}
-	}, [ready, target, quad, shadows])
+	}, [ready, target, quad, shadows, metal, rig, screen])
 	useFrame(
 		({ scene, size }, delta) => {
 			const elapsed = performance.now() / 1000
@@ -136,23 +189,44 @@ function Stage({ ready }: { ready: () => void }) {
 			const { take, frame, view, clean } = usePlayer.getState()
 			const config = take.settings
 			const pose = probe
-				? sample(time, state.time === null ? elapsed % 4 >= 2 : state.bail)
-				: sample(frame / fps, take.result === 'Bailed', config)
-			const diagonal = !probe && config.tripod === 'Diagonal'
-			const shift = diagonal ? manifest.cameras.Lens.diagonalOffsetX : 0
-			for (const { o, base } of rig) o.position.set(base.x + shift, base.y, base.z)
-			lens.position.x = shift
+				? sample(
+						time,
+						(state.time === null ? elapsed % 4 >= 2 : state.bail) ? 'Under-rotation' : null,
+					)
+				: sample(frame / fps, take.bail, config)
+			const angle = T.MathUtils.degToRad(config.tripod % 360)
+			rig.rotation.y = angle
+			rig.position.z = pose.lane
+			const radius = manifest.cameras.Lens.orbitRadius
+			const along = Math.sin(angle)
+			lens.position.set(
+				radius * along,
+				manifest.cameras.Lens.position[1],
+				pose.lane + radius * Math.cos(angle),
+			)
 			lens.lookAt(0, 0.94, pose.lane)
+			// Widen the lens when the run points toward the tripod.
+			const zoom = (1 - 0.49 * along ** 2) * (pose.bail === 'Shoulder flip' ? 0.73 : 1)
+			if (lens.zoom !== zoom) {
+				lens.zoom = zoom
+				lens.updateProjectionMatrix()
+			}
 			const inset = !probe && view === 'Inset' && !clean
 			const canvas = renderer.domElement as HTMLCanvasElement
 			actor.apply(pose)
 			shadows.apply(pose)
 			const before = performance.now()
-			if (probe ? state.dual : inset) {
+			// Reuse the inset feed on the device. Never sample the target while writing it.
+			const facingWide =
+				along * wide.position.x + Math.cos(angle) * (wide.position.z - pose.lane) > radius
+			const showScreen = facingWide && (probe ? state.dual : view !== 'Phone')
+			screen.visible = false
+			if (probe ? state.dual : inset || showScreen) {
 				renderer.setRenderTarget(target)
 				renderer.render(scene, lens)
 				renderer.setRenderTarget(null)
 			}
+			screen.visible = showScreen
 			renderer.render(scene, !probe && view === 'Phone' ? lens : wide)
 			if (inset) {
 				const w = size.width * 0.305,
@@ -164,6 +238,8 @@ function Stage({ ready }: { ready: () => void }) {
 				renderer.autoClear = true
 			}
 			if (!probe) {
+				canvas.dataset.tripod = String(config.tripod)
+				canvas.dataset.lane = config.lane
 				canvas.dataset.wide = view === 'Phone' ? '' : String(frame)
 				canvas.dataset.phone = inset || view === 'Phone' ? String(frame) : ''
 				return

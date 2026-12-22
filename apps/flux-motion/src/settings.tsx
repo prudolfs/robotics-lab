@@ -1,6 +1,6 @@
 import { Slider } from '@base-ui/react/slider'
 import { useForm } from '@tanstack/react-form'
-import { Camera, Orbit, Plus, SlidersHorizontal, Waypoints } from 'lucide-react'
+import { Camera, Orbit, Plus, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import {
@@ -50,7 +50,7 @@ export function Choices<T extends string>({
 }
 export function Diagram({ config }: { config: Settings }) {
 	const roles = resolve(config)
-	const caption = `${roles.lead} foot leads · ${roles.popFoot} pops ${roles.pop.toLowerCase()} · ${roles.flickFoot} ${config.trick === 'Pop shove-it' ? 'guides' : 'flicks'}`
+	const caption = `${roles.lead} foot leads · ${roles.popFoot} pops ${roles.pop.toLowerCase()} · ${roles.flickFoot} ${config.trick === 'Ollie' ? 'slides' : config.trick === 'Pop shove-it' ? 'guides' : 'flicks'}`
 	return (
 		<figure className="diagram">
 			<svg role="img" aria-label={caption} viewBox="0 0 280 100">
@@ -61,8 +61,8 @@ export function Diagram({ config }: { config: Settings }) {
 					stroke="#93a5b9"
 					strokeWidth="1.5"
 				/>
-				<path d="M55 36V74M218 36V74" stroke="#65758a" strokeDasharray="3 3" />
-				{[67, 211].map((x) => (
+				<path d="M79 36V74M201 36V74" stroke="#65758a" strokeDasharray="3 3" />
+				{[81, 193].map((x) => (
 					<g key={x} fill="#90a0b7">
 						{[45, 65].map((y) => (
 							<g key={y}>
@@ -91,7 +91,7 @@ export function Diagram({ config }: { config: Settings }) {
 					const foot = side === 1 ? roles.front : roles.back
 					const pop = side === roles.popSide
 					return (
-						<g key={foot} transform={`translate(${140 + side * (pop ? 75 : 59)} 56)`}>
+						<g key={foot} transform={`translate(${140 + side * (pop ? 89 : 43)} 56)`}>
 							<g transform={`scale(${foot === 'Left' ? 1 : -1} ${roles.face}) rotate(-10)`}>
 								<path
 									d="M-11 -20Q-11 -30 0 -30T11 -19L10 -3Q9 4 14 14Q17 29 3 31Q-12 33 -14 22L-13 7Z"
@@ -118,12 +118,63 @@ export function Diagram({ config }: { config: Settings }) {
 		</figure>
 	)
 }
+function LiveFraming() {
+	const { lane, tripod } = usePlayer((s) => s.take.settings)
+	const place = usePlayer((s) => s.place)
+	return (
+		<section aria-label="Live framing" className="framing">
+			<FieldSet className="gap-1">
+				<FieldLegend variant="label">Lane</FieldLegend>
+				<Choices
+					name="Lane"
+					options={settings.shape.lane.options}
+					value={lane}
+					change={(lane) => place({ lane })}
+				/>
+			</FieldSet>
+			<Field className="gap-0">
+				<Slider.Root
+					min={0}
+					max={360}
+					step={1}
+					value={tripod}
+					onValueChange={(tripod) => place({ tripod })}
+				>
+					<div className="flex items-center justify-between font-medium">
+						<Slider.Label className="flex items-center gap-2">
+							<Camera size={15} />
+							Tripod angle
+						</Slider.Label>
+						<Slider.Value className="text-primary tabular-nums">{(_, v) => `${v}°`}</Slider.Value>
+					</div>
+					<Slider.Control className="flex h-6 cursor-pointer touch-none items-center">
+						<Slider.Track className="h-1.5 w-full rounded-full bg-input">
+							<Slider.Indicator className="rounded-full bg-primary" />
+							<Slider.Thumb className="size-4 rounded-full border-2 border-foreground bg-primary ring-ring/30 focus-visible:ring-4" />
+						</Slider.Track>
+					</Slider.Control>
+				</Slider.Root>
+				<div className="flex justify-between text-muted-foreground">
+					{[0, 90, 180, 270, 360].map((angle) => (
+						<Button key={angle} variant="ghost" size="xs" onClick={() => place({ tripod: angle })}>
+							{angle}°
+						</Button>
+					))}
+				</div>
+			</Field>
+		</section>
+	)
+}
+
 export function SettingsPanel() {
 	const take = usePlayer((s) => s.take)
 	const form = useForm({
 		defaultValues: take.settings,
 		validators: { onSubmit: settings },
-		onSubmit: ({ value }) => usePlayer.getState().start(value),
+		onSubmit: ({ value }) =>
+			usePlayer
+				.getState()
+				.start({ ...value, lane: take.settings.lane, tripod: take.settings.tripod }),
 	})
 	return (
 		<aside>
@@ -154,7 +205,7 @@ export function SettingsPanel() {
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent alignItemWithTrigger={false}>
-										{[tricks.slice(0, 3), tricks.slice(3)].map((group, i) => (
+										{[tricks.slice(0, 4), tricks.slice(4)].map((group, i) => (
 											<SelectGroup key={group[0]}>
 												<SelectLabel>{i ? 'Combinations' : 'Fundamentals'}</SelectLabel>
 												{group.map((t) => (
@@ -222,48 +273,13 @@ export function SettingsPanel() {
 							</Field>
 						)}
 					</form.Field>
-					<div className="grid grid-cols-2 gap-3">
-						{(['lane', 'tripod'] as const).map((key) => (
-							<form.Field name={key} key={key}>
-								{(field) => (
-									<Field>
-										<FieldLabel htmlFor={key}>{key === 'lane' ? 'Lane' : 'Tripod'}</FieldLabel>
-										<Select
-											items={settings.shape[key].options.map((value) => ({ value, label: value }))}
-											value={field.state.value}
-											onValueChange={(v) => {
-												if (v) field.handleChange(settings.shape[key].parse(v))
-											}}
-										>
-											<SelectTrigger id={key}>
-												{key === 'lane' ? (
-													<Waypoints className="text-muted-foreground" />
-												) : (
-													<Camera className="text-muted-foreground" />
-												)}
-												<SelectValue />
-											</SelectTrigger>
-											<SelectContent alignItemWithTrigger={false}>
-												<SelectGroup>
-													{settings.shape[key].options.map((option) => (
-														<SelectItem key={option} value={option}>
-															{option}
-														</SelectItem>
-													))}
-												</SelectGroup>
-											</SelectContent>
-										</Select>
-									</Field>
-								)}
-							</form.Field>
-						))}
-					</div>
 					<Button type="submit" size="lg">
 						<Plus data-icon="inline-start" />
 						New take
 					</Button>
 				</FieldGroup>
 			</form>
+			<LiveFraming />
 		</aside>
 	)
 }

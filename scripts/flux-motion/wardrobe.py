@@ -219,14 +219,13 @@ def low_top(foot, batch, shape, pt):
         shape(
             foot,
             white,
-            (0, 0.124 - 0.0105 * i, 0.002 + 0.016 * i),
-            (0.099 - 0.003 * i, 0.013, 0.013),
+            (0, 0.122 - 0.0105 * i, 0.002 + 0.016 * i),
+            (0.091 - 0.003 * i, 0.008, 0.009),
             "oval",
             "x",
             0.5,
         )
     shape(foot, "302628", (0, 0.099, -0.078), (0.107, 0.043, 0.125))
-    shape(foot, "d5c9b4", (0, 0.163, -0.049), (0.096, 0.158, 0.106), "tube")
 
 
 def grain_material(mat, color, strength):
@@ -234,6 +233,8 @@ def grain_material(mat, color, strength):
     rng = np.random.default_rng(int(color, 16))
     y, x = np.mgrid[:128, :128]
     noise = rng.standard_normal(x.shape)
+    if color == "d9a971":
+        noise = 0.42 * noise + 0.65 * np.sin(y * pi / 3 + 0.9 * np.sin(x * pi / 32))
     if color == "61604d":
         noise = (
             0.6 * noise

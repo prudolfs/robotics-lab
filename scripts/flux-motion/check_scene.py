@@ -10,6 +10,7 @@ with bpy.data.libraries.load(str(path)) as (src, dst):
         "Lens",
         "Floor",
         "Phone",
+        "Viewfinder",
         "Marks",
         "Legs",
         "Board",

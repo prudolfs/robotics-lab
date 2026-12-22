@@ -6,9 +6,14 @@ const comparison = process.argv.includes('--compare')
 const revision = JSON.parse(
 	await readFile('../../assets/flux-motion/manifest.json', 'utf8'),
 ).revision
-const stage = revision === 'garage-4' ? 'before' : 'after'
+const stage =
+	revision === 'garage-4'
+		? 'phase2.5/before'
+		: revision === 'garage-5'
+			? 'phase2.5/after'
+			: 'phase2.7/checks'
 const out = new URL(
-	comparison ? `../../docs/flux-motion/phase2.5/${stage}/` : '../../docs/flux-motion/phase0/',
+	comparison ? `../../docs/flux-motion/${stage}/` : '../../docs/flux-motion/phase0/',
 	import.meta.url,
 )
 await mkdir(out, { recursive: true })

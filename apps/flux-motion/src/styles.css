@@ -249,6 +249,23 @@ aside .choices button {
 	flex: 1;
 	padding-inline: 5px;
 }
+.framing {
+	display: grid;
+	gap: 12px;
+	border-top: 1px solid var(--border);
+	padding: 14px 20px;
+}
+@media (max-width: 860px) {
+	aside {
+		display: flex;
+		flex-direction: column;
+	}
+	.framing {
+		order: -1;
+		border-top: 0;
+		border-bottom: 1px solid var(--border);
+	}
+}
 .diagram {
 	border-radius: 9px;
 	background: #111923;

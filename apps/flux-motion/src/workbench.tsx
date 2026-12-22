@@ -16,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Garage } from './garage'
 import { usePlayer, views } from './player'
 import { Choices, SettingsPanel } from './settings'
-import { end, fps } from './simulation'
+import { endFrame, fps } from './simulation'
 
 function Action({
 	name,
@@ -49,11 +49,12 @@ function Action({
 }
 function Transport() {
 	const { take, frame, playing, seek, speed, replay, toggle } = usePlayer()
+	const end = endFrame(take.bail)
 	return (
 		<section className="transport" aria-label="Playback">
 			<div className="flex items-center justify-between gap-2">
-				<span className="text-muted-foreground">Simulation</span>
-				<div className="flex gap-1">
+				<span className="hidden text-muted-foreground sm:inline">Simulation</span>
+				<div className="flex flex-wrap gap-1">
 					{take.events.map((event) => (
 						<Button variant="ghost" size="xs" key={event.name} onClick={() => seek(event.frame)}>
 							{event.name}
@@ -89,7 +90,7 @@ function Transport() {
 					<StepForward />
 				</Action>
 				<span className="timestamp">
-					{(frame / fps).toFixed(3)} <span>/ 2.000 s</span>
+					{(frame / fps).toFixed(3)} <span>/ {(end / fps).toFixed(3)} s</span>
 				</span>
 				<span className="ml-auto">
 					<Choices
@@ -138,12 +139,13 @@ export function Workbench() {
 			window.removeEventListener('pointerdown', exitClean)
 		}
 	}, [])
-	const result =
-		frame >= take.events[take.events.length - 1].frame
-			? take.result
-			: playing
-				? 'Playing'
-				: 'Paused'
+	const result = take.events.some(
+		(e) => (e.name === 'Bail' || e.name === 'Land') && frame >= e.frame,
+	)
+		? take.result
+		: playing
+			? 'Playing'
+			: 'Paused'
 	return (
 		<div className={clean ? 'shell clean' : 'shell'}>
 			<header>
@@ -207,6 +209,7 @@ export function Workbench() {
 								<div className="camera-label">
 									{view === 'Phone' ? 'Phone' : 'Wide'} · {take.settings.trick} ·{' '}
 									{take.settings.stance} / {take.settings.setup}
+									{result === 'Bailed' && ` · ${take.bail}`}
 								</div>
 							)}
 						</div>

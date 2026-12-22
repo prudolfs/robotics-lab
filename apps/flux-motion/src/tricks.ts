@@ -1,5 +1,6 @@
 // Canonical stance faces +Z. Positive roll is a heel flip, negative yaw a backside scoop.
 export const tricks = [
+	'Ollie',
 	'Kickflip',
 	'Heelflip',
 	'Pop shove-it',
@@ -14,6 +15,7 @@ function profile(roll: number, spin: number, tilt: number, start: number, catchF
 	return { roll, spin, tilt, start, catchFrame }
 }
 export const profiles: Record<Trick, ReturnType<typeof profile>> = {
+	Ollie: profile(0, 0, 0, 96, 125),
 	Kickflip: profile(-1, 0, 0, 96, 139),
 	Heelflip: profile(1, 0, 0, 95, 141),
 	'Pop shove-it': profile(0, -0.5, 0, 88, 133),
@@ -24,6 +26,7 @@ export const profiles: Record<Trick, ReturnType<typeof profile>> = {
 	'360 flip': profile(-1, -1, 0.21, 89, 145),
 }
 export function description(trick: Trick) {
+	if (trick === 'Ollie') return 'Straight pop'
 	const p = profiles[trick]
 	const scoop = p.spin ? `${(p.spin < 0 ? 'BS ' : 'FS ') + Math.abs(360 * p.spin)}°` : ''
 	return [scoop, p.roll === 1 ? 'Heel' : p.roll === -1 ? 'Kick' : 'Scoop']

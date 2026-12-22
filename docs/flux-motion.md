@@ -2,11 +2,11 @@
 
 > Implementation plan for a local Robotics Lab workbench and a teaser for Flux Motion. One skater practices flatground tricks in an underground parking garage while a phone on a tripod films the session.
 >
-> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md), [Phase 2](flux-motion/phase2/README.md) and [Phase 2.5](flux-motion/phase2.5/README.md) complete. Review the [skater and board replay](flux-motion/phase2.5/kickflip.mp4) before Phase 3. Build and capture locally. Publish the standalone demo code and cleared assets on GitHub, and use local screenshots and clips for LinkedIn and X.
+> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md), [Phase 2](flux-motion/phase2/README.md), [Phase 2.5](flux-motion/phase2.5/README.md) and [Phase 2.7](flux-motion/phase2.7/README.md) complete. Phase 3 is next. Keep the teaser and [motion review](flux-motion/phase2.7/motion.mp4) local until cleared for release.
 
 ## Experience
 
-The workbench opens on a fixed, elevated three-quarter view of one parking bay. The skater, approach lane and tripod are all visible. A synchronized **Phone** view comes from the mounted phone’s lens. Make it available as an inset or a full view, with the same playback position in both. The phone stays fixed during each attempt so the framing reads like a real tripod take.
+The workbench opens on a fixed, elevated three-quarter view of one parking bay. The skater, approach lane and tripod are all visible. A synchronized **Phone** view comes from the mounted phone’s lens. Make it available as an inset or a full view, with the same playback position in both. The phone stays fixed until the operator changes the lane or tripod angle.
 
 Carry over the slate workbench shell, Geist typography and restrained status accents from [SLAM Studio](slam-demo.md), [Warehouse Demo](warehouse-demo.md) and [Greenhouse Caretaker](greenhouse-demo.md). Take inspiration from classic Tony Hawk games for strong silhouettes, readable trick motion, responsive controls and quick replay. Set the visual target with the Robotics Lab demos and the garage photos. Build an original, stylized scene with clean modern geometry, natural skater proportions, smooth deformation and believable lighting. Give the deck, shoes, hands and tripod enough detail to hold up in the phone view. Spend geometry and texture detail where it reads in the two cameras, with simpler meshes for distant bays and props.
 
@@ -22,9 +22,9 @@ Frame the elevated global camera diagonally along the row of pillars, with the t
 | --- | --- |
 | Stance | Regular (left foot forward) or goofy (right foot forward). This is the skater’s usual stance. |
 | Setup | Normal, nollie, switch or fakie. Resolve the riding stance, travel direction, pop end and working feet together. |
-| Trick | Pop shove-it, kickflip, heelflip, varial kickflip, varial heelflip, hardflip, inward heelflip or 360 flip. The plan interprets “show-it” as a pop shove-it and uses the backside variant for the initial preset. |
-| Success chance | Integer slider from 0% to 100%. The simulator samples one seeded outcome per attempt. Zero always selects a bail and 100 always selects a clean landing. Intermediate values are probabilities, so a short session can deviate from the slider value. |
-| Placement and view | Use a few authored lane and tripod presets, including camera framing. Apply edits to the next take so the current replay stays intact. The viewport and scene objects have no drag-and-drop controls. |
+| Trick | Ollie, pop shove-it, kickflip, heelflip, varial kickflip, varial heelflip, hardflip, inward heelflip or 360 flip. The plan interprets “show-it” as a pop shove-it and uses the backside variant for the initial preset. |
+| Success chance | Integer slider from 0% to 100%. The simulator samples one seeded outcome per attempt. Failed takes vary between under-rotation, kick-away, a sideways shoulder flip and a landing crash. Plain ollies skip under-rotation. Zero always selects a bail and 100 always selects a clean landing. Intermediate values are probabilities, so a short session can deviate from the slider value. |
+| Placement and view | The right panel sets the garage-relative lane (Left, Center or Right) and tripod angle (0–360°). Update the stand and phone preview immediately, even while paused. The viewport and scene objects have no drag-and-drop controls. |
 | Playback | Run, pause, replay the same take, generate a fresh take, scrub and step frames. Include slow motion and a clean capture layout. Replaying a take preserves its configuration and outcome. |
 | Coach | Open the coach workspace with the current take attached. Return to the workbench on the same take and frame. |
 
@@ -132,6 +132,20 @@ Aim for a more natural look at normal **Phone** playback size. Keep the garage, 
 - [x] Rebuild the GLBs and update the asset manifest and fixture revisions. Rerun the trick and stance checks, compare frame times on the same Mac, and trim detail that adds cost without a visible benefit in either camera.
 
 Review gate — Save matching before-and-after Phone stills, a short full-speed and slow-motion replay, a Wide view and timing results under `docs/flux-motion/phase2.5/`. Review the skater and deck together before starting Phase 3.
+
+### Phase 2.7 — Rider detail, varied bails and live framing
+
+- [x] Lower the trouser crotch, widen the legs and anchor the cuffs to the shoes through extreme knee bends. Check the rear view.
+- [x] Taper the jacket and sleeves, flatten the hood against the back and soften the trouser folds. Refine the face, beard, longer hair and cap from the references.
+- [x] Mount a landscape iPhone-style camera on a graphite tripod with a tilt head, telescoping legs and twist locks. Show the live Phone feed on its display.
+- [x] Extend the nose and tail, move the trucks inward and refine the deck finish, wheels and hardware.
+- [x] Align the pop foot with the raised end through ground contact. Add plain Ollie and distinguish slides, toe flicks and heel flicks across Normal, Nollie, Fakie and Switch in both stances.
+- [x] Randomize incomplete rotation, catch and kick-away, a sideways shoulder flip back onto both feet, and a landing crash on failed takes. Keep each replay repeatable.
+- [x] Stage the backward crash with palms first, then the seat and elbows. Verify floor contact on the exported skater.
+- [x] Shorten the neck and anchor the skull, compress the seated fabric and reshape trouser hems. Inspect [128°, 45° and 60° views](flux-motion/phase2.7/angles.png).
+- [x] Match the [trouser details](flux-motion/phase2.7/trousers.png) to the front and back references, including the looped waist tape and rear pocket label.
+- [x] Restore Lane and Tripod angle to the right menu. Orbit the phone through 360° and switch between three lanes live, including while paused.
+- [x] Check the four bail paths, rear view, camera framing, replay and controls. Save [local review captures](flux-motion/phase2.7/README.md).
 
 ### Phase 3 — Private coach and local model evaluation
 
