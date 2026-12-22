@@ -1,6 +1,6 @@
 {
   "width": 1200,
-  "frames": 40,
+  "frames": 48,
   "fps": 1.1111111111111112,
   "projects": [
     {
@@ -26,6 +26,11 @@
     {
       "name": "greenhouse-demo",
       "firstFrame": 32,
+      "frames": 8
+    },
+    {
+      "name": "flux-motion",
+      "firstFrame": 40,
       "frames": 8
     }
   ]

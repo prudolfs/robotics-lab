@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "promo": "pnpm build && node promo.mjs",
+    "media": "pnpm build && node media.mjs",
     "review": "pnpm build && node review.mjs",
     "record": "pnpm build && node record.mjs",
     "capture": "pnpm build && node capture.mjs",

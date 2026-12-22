@@ -1,0 +1,7 @@
+{
+  "title": "What should I practice for the next kickflip?",
+  "notes": "Take 1, Regular Normal Kickflip, Landed. You caught the board and rode away. Replay Flick through Catch to check when the front shoe returns. Try to repeat that timing on a lower pop and land over the bolts. Pop at 0.717 s, Flick at 0.800 s, Catch at 1.158 s, Land at 1.300 s",
+  "model": "Qwen3-VL 2B · MLX 4-bit",
+  "question": "What should I practice for the next kickflip?",
+  "answer": "You should focus on repeating the flick-to-catch timing for a lower pop and landing over the bolts. Practice catching at 1.158 s, as that’s when your front shoe returns and the board is in a stable position. This will help you land over the bolts consistently."
+}

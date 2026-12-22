@@ -1,0 +1,87 @@
+{
+  "fixture": {
+    "version": 2,
+    "motion": "flatground-4",
+    "asset": "garage-6",
+    "seed": 435,
+    "attempt": 1,
+    "settings": {
+      "stance": "Regular",
+      "setup": "Normal",
+      "trick": "Kickflip",
+      "chance": 75,
+      "lane": "Center",
+      "tripod": 0
+    },
+    "result": "Landed",
+    "wide": "Garage",
+    "events": [
+      {
+        "name": "Pop",
+        "frame": 86
+      },
+      {
+        "name": "Flick",
+        "frame": 96
+      },
+      {
+        "name": "Catch",
+        "frame": 139
+      },
+      {
+        "name": "Land",
+        "frame": 156
+      }
+    ],
+    "bail": null
+  },
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "sourceHz": 120,
+  "fps": 30,
+  "frames": 423,
+  "segments": [
+    {
+      "view": "Inset",
+      "from": 0,
+      "to": 240,
+      "step": 4
+    },
+    {
+      "view": "Coach",
+      "action": "question",
+      "frames": 30
+    },
+    {
+      "view": "Coach",
+      "action": "answer",
+      "frames": 180
+    },
+    {
+      "view": "Inset",
+      "action": "timestamp",
+      "frames": 30
+    },
+    {
+      "view": "Phone",
+      "from": 0,
+      "to": 84,
+      "step": 4
+    },
+    {
+      "view": "Phone",
+      "from": 84,
+      "to": 168,
+      "step": 1
+    },
+    {
+      "view": "Phone",
+      "from": 168,
+      "to": 240,
+      "step": 4
+    }
+  ],
+  "chrome": "159.0.8154.113"
+}

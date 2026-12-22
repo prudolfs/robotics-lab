@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Captures all five apps sequentially, then atomically replaces the README GIF.
+// Captures five apps and samples the Flux Motion preview, then atomically replaces the README GIF.
 // Run from any directory: node scripts/generate-readme-gif.mjs [output.gif]
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { chromium, expect } from '../apps/slam-demo/node_modules/@playwright/test/index.mjs'
 
@@ -237,7 +237,35 @@ try {
 		greenhouse.kill('SIGTERM')
 		await greenhouseClosed
 	}
-	if ((await readdir(frames)).filter((name) => name.endsWith('.png')).length !== count * 5)
+	// Give the editor, Coach and slow replay equal weight despite the long reading pause.
+	const flux = resolve(root, 'apps/flux-motion/media')
+	const capture = JSON.parse(await readFile(resolve(flux, 'capture.json'), 'utf8'))
+	const editor = capture.segments[0]
+	const startCoach = (editor.to - editor.from) / editor.step
+	const startPhone = startCoach + capture.segments.slice(1, 4).reduce((sum, s) => sum + s.frames, 0)
+	const samples = []
+	for (const [start, end, size] of [
+		[0, startCoach, Math.round(count / 3)],
+		[startCoach, startPhone, count - 2 * Math.round(count / 3)],
+		[startPhone, capture.frames, Math.round(count / 3)],
+	]) {
+		for (let i = 0; i < size; i++)
+			samples.push(Math.floor(start + ((i + 0.5) * (end - start)) / size))
+	}
+	run('ffmpeg', [
+		'-loglevel',
+		'error',
+		'-i',
+		resolve(flux, 'preview.mp4'),
+		'-vf',
+		`select='${samples.map((n) => `eq(n,${n})`).join('+')}',scale=1280:720:flags=lanczos`,
+		'-fps_mode',
+		'passthrough',
+		'-start_number',
+		String(count * 5),
+		resolve(frames, 'frame-%04d.png'),
+	])
+	if ((await readdir(frames)).filter((name) => name.endsWith('.png')).length !== count * 6)
 		throw Error('Incomplete project capture')
 	const palette = resolve(temporary, 'palette.png')
 	const staged = resolve(temporary, 'header.gif')
@@ -340,7 +368,7 @@ try {
 		`${JSON.stringify(
 			{
 				width,
-				frames: count * 5,
+				frames: count * 6,
 				fps,
 				projects: [
 					'simulator',
@@ -348,6 +376,7 @@ try {
 					'slam-demo',
 					'warehouse-demo',
 					'greenhouse-demo',
+					'flux-motion',
 				].map((name, i) => ({
 					name,
 					firstFrame: i * count,
@@ -358,7 +387,7 @@ try {
 			2,
 		)}\n`,
 	)
-	process.stdout.write(`Wrote ${output}: ${count * 5} frames across all five projects.\n`)
+	process.stdout.write(`Wrote ${output}: ${count * 6} frames across all six projects.\n`)
 } finally {
 	await rm(temporary, { recursive: true, force: true })
 }
