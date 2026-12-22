@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "count": 341,
+    "median": 16.699999999999715,
+    "p95": 16.799999999999926,
+    "before": {
+      "swap": "total = 3072.00M  used = 1837.19M  free = 1234.81M  (encrypted)",
+      "footprint": [
+        "Physical footprint:         2.2G",
+        "Physical footprint (peak):  3.9G"
+      ]
+    },
+    "after": {
+      "swap": "total = 3072.00M  used = 1837.19M  free = 1234.81M  (encrypted)",
+      "footprint": [
+        "Physical footprint:         2.1G",
+        "Physical footprint (peak):  3.9G"
+      ]
+    }
+  },
+  "active": {
+    "count": 980,
+    "median": 16.699999999998383,
+    "p95": 16.799999999999926,
+    "before": {
+      "swap": "total = 3072.00M  used = 1837.19M  free = 1234.81M  (encrypted)",
+      "footprint": [
+        "Physical footprint:         2.1G",
+        "Physical footprint (peak):  3.9G"
+      ]
+    },
+    "after": {
+      "swap": "total = 3072.00M  used = 1821.19M  free = 1250.81M  (encrypted)",
+      "footprint": [
+        "Physical footprint:         2.2G",
+        "Physical footprint (peak):  3.9G"
+      ]
+    }
+  }
+}

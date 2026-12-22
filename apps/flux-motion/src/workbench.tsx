@@ -157,14 +157,6 @@ export function Workbench() {
 				</svg>
 				<h1>Flux Motion</h1>
 				<span className="brand-sub">Robotics Lab</span>
-				<Link
-					to="/coach"
-					search={{ take: take.attempt, frame }}
-					onClick={() => usePlayer.getState().seek(frame)}
-				>
-					<MessageSquare size={15} />
-					Ask coach
-				</Link>
 			</header>
 			<main className="workspace">
 				<div className="monitor">
@@ -216,7 +208,17 @@ export function Workbench() {
 					</div>
 					<Transport />
 				</div>
-				<SettingsPanel />
+				<SettingsPanel key={take.attempt}>
+					<Link
+						className="ml-auto flex items-center gap-1 text-primary text-sm"
+						to="/coach"
+						search={{ take: take.attempt, frame, replay: take }}
+						onClick={() => usePlayer.getState().seek(frame)}
+					>
+						<MessageSquare size={15} />
+						Ask coach
+					</Link>
+				</SettingsPanel>
 			</main>
 		</div>
 	)

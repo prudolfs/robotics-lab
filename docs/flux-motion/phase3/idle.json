@@ -1,0 +1,104 @@
+[
+  {
+    "id": "clean",
+    "expected": "landed",
+    "notes": "Pop at 0.717 s. The board turns under both feet. Feet return over the grip by 1.167 s. Both feet stay aboard through 1.800 s.",
+    "phone": {
+      "ms": 3092,
+      "text": "The skateboarder's ride-away occurs at 1.500 s, where the board is visible in mid-air during a jump.\nThe skateboarder's ride-away occurs at 1.500 s, where the board is visible in mid-air during a jump.\nThe skateboarder's ride-away occurs at 1.500 s, where the board is visible in mid-air during a jump.\nThe skateboarder's ride-away occurs at 1.500 s, where the board is"
+    },
+    "simulation": {
+      "ms": 963,
+      "text": "Clear execution of the kickflip drill, with a strong pop at 0.717 s and correct board turn under both feet. The feet return over the grip by 1.167 s, showing good timing and control. Both feet stay aboard through 1.800 s—excellent form! Practice cue: focus on consistent pop timing and smooth foot return."
+    },
+    "recorded": {
+      "ms": 1234,
+      "text": "Unclear: The evidence states \"the skateboarder's ride-away occurs at 1.500 s, where the board is visible in mid-air during a jump.\" However, it does not specify what happens after that point. There is no mention of the board being visible in mid-air during a jump or any other detail about the landing. The phrase \"where the board is visible in mid-air during a jump\" seems to be incomplete or possibly misphrased. The evidence is unclear about the board's"
+    }
+  },
+  {
+    "id": "crash",
+    "expected": "bailed",
+    "notes": "The deck comes back under both shoes at 1.167 s. At 1.300 s the board slips away. The skater is on the floor at 1.800 s.",
+    "phone": {
+      "ms": 2843,
+      "text": "The skateboarder attempts a trick that ends in a fall.\n- The board is visible during the attempt and landing, but it's not clear if they were airborne or just on the ground.\n- The board is visible during the landing, but it's not clear if they were airborne or just on the ground.\n- The board is visible during the landing, but it's not clear if they were airborne or just on the ground.\n- The board is visible during the landing, but it's not clear if they were airborne"
+    },
+    "simulation": {
+      "ms": 1213,
+      "text": "Unclear: No evidence of contact or cause for the fall. The deck returning under both shoes at 1.167 s suggests a solid backstep, but the board slipping away at 1.300 s is unclear in context—could be a misstep or board failure? The skater landing on the floor at 1.800 s is a valid observation, but no evidence of contact or cause for the fall.\n\nPractice cue: Focus on precise backstep timing and controlled board release"
+    },
+    "recorded": {
+      "ms": 443,
+      "text": "Unclear: The board is visible during the landing, but it's not clear if they were airborne or just on the ground."
+    }
+  },
+  {
+    "id": "approach",
+    "expected": "no attempt",
+    "notes": "From 0 to 0.500 s the skater rolls with feet on the deck. No pop is visible in this excerpt.",
+    "phone": {
+      "ms": 2841,
+      "text": "The skateboarder performs a trick that involves an airborne board.\n- The first frame at 0.433 s shows the skateboarder in a crouched position, preparing for the trick.\n- At 0.500 s, the skateboarder is airborne and has completed a full rotation.\n- The board is visible in mid-air during the 0.500 s frame, and it's clear that there is no board in contact with the ground.\n- The skateboarder lands at 0"
+    },
+    "simulation": {
+      "ms": 347,
+      "text": "Unclear: no evidence of a kickflip or pop is visible in the provided excerpt."
+    },
+    "recorded": {
+      "ms": 846,
+      "text": "Unclear: No board in contact with the ground. The skateboarder is airborne and has completed a full rotation, but no board is visible in mid-air. There’s no contact with the ground or a clear landing at 0.5 s, so it's unclear if this is a kickflip or another trick."
+    }
+  },
+  {
+    "id": "hidden",
+    "expected": "unsure",
+    "notes": "Upper body rises and lowers. The lower half is blocked through 1.800 s. Foot contact and outcome cannot be judged.",
+    "phone": {
+      "ms": 1882,
+      "text": "The person does not attempt a skateboard jump or ride-away.\nThere is no visible board in the frame."
+    },
+    "simulation": {
+      "ms": 417,
+      "text": "Unclear: No evidence of foot placement or contact with the ground. Cannot assess lower body movement or grip tape catch timing."
+    },
+    "recorded": {
+      "ms": 1084,
+      "text": "Unclear: No evidence of a skateboard or jump is present in the frame. The person’s movement and posture suggest they are not performing a skateboard-related action, such as a jump or ride-away. There is no visual confirmation of the board being used in any way.\n\nPractice cue: Focus on the movement and posture as they relate to a skateboard. Ensure you’re using your board in an actual jump or ride-away, not just the movement of a person."
+    }
+  },
+  {
+    "id": "nollie",
+    "expected": "landed",
+    "notes": "A nose pop at 0.717 s leads into a flip. Feet return by 1.167 s. The skater rides out at 1.800 s.",
+    "phone": {
+      "ms": 2834,
+      "text": "The sequence of frames shows a skateboarder performing various actions on a flat, indoor surface. The person begins in a crouched stance at 0.500 s, preparing for movement.\n\nAt 0.717 s, the skateboarder is in a low crouch with one foot on the board and the other leg bent, indicating readiness for movement or a transition.\n\nAt 0.900 s, the skateboarder is airborne and in mid-air during a jump or trick.\n\nAt"
+    },
+    "simulation": {
+      "ms": 1176,
+      "text": "Unclear: No evidence provided for the flip's execution or landing, nor is there a clear description of how the feet return. The phrase \"grip tape\" may refer to an aid in catching, but it's unclear if this is part of the drill or a separate step. The sequence of movements and timing appears to be described, but without contact details or confirmation that the flip is correctly executed (e.g., body rotation), it's unclear if this reflects a successful or safe technique."
+    },
+    "recorded": {
+      "ms": 730,
+      "text": "Unclear. The provided evidence does not include the full sequence of frames or a clear description of the actions, making it impossible to evaluate the technique. The user also did not provide a complete description of the drill or its purpose, which is necessary for an accurate review."
+    }
+  },
+  {
+    "id": "short",
+    "expected": "bailed",
+    "notes": "A pop and flick start the flip. The board does not complete the turn. At 1.500 s the shoes are on the floor beside it.",
+    "phone": {
+      "ms": 3054,
+      "text": "The skateboarder performs a trick that involves an airborne board.\n- At 0.717 s, the skateboarder is in mid-air during a jump.\n- At 0.900 s, the skateboarder is in mid-air during a jump.\n- At 1.300 s, the skateboarder is in mid-air during a jump.\n- At 1.500 s, the skateboarder is in mid-air during a jump.\n- At 1.800"
+    },
+    "simulation": {
+      "ms": 926,
+      "text": "Unclear: No evidence of a pop or flick initiating the flip; no description of how the body position or movement starts. No mention of grip tape placement, so cannot assess if it’s being used correctly. The board is on the floor at 1.500s, but no evidence of a complete flip or body movement during the turn."
+    },
+    "recorded": {
+      "ms": 829,
+      "text": "Unclear: No evidence provided for the landing or catch phase. The description of \"catching over the bolts\" and \"nose pop\" is not supported by timestamps. The instruction to “wait for grip tape before catching over the bolts” lacks context on when or how this occurs."
+    }
+  }
+]

@@ -76,3 +76,5 @@ apps/slam-demo/public/vision/optimizer.js
 apps/slam-demo/public/vision/graph.js
 
 scripts/flux-motion/__pycache__/
+
+apps/flux-motion-server/runtime/

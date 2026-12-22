@@ -1,0 +1,19 @@
+{
+  "name": "@robotics-lab/flux-motion-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun server.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "codegen": "mkdir -p runtime && sqlite3 runtime/schema.sqlite < migration.sql && reylo generate:typescript queries --url sqlite:./runtime/schema.sqlite --out queries.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7",
+    "reylo": "0.13.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "7.0.2"
+  }
+}

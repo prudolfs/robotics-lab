@@ -166,7 +166,7 @@ function LiveFraming() {
 	)
 }
 
-export function SettingsPanel() {
+export function SettingsPanel({ children }: { children: React.ReactNode }) {
 	const take = usePlayer((s) => s.take)
 	const form = useForm({
 		defaultValues: take.settings,
@@ -180,7 +180,7 @@ export function SettingsPanel() {
 		<aside>
 			<h2>
 				<SlidersHorizontal size={17} />
-				Next take
+				Next take {children}
 			</h2>
 			<form
 				onSubmit={(e) => {

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "clean",
+    "expected": "landed",
+    "notes": "Pop at 0.717 s. The board turns under both feet. Feet return over the grip by 1.167 s. Both feet stay aboard through 1.800 s.",
+    "phone": {
+      "ms": 74679,
+      "text": "Based on the provided timestamps and images, here is an ordered list of skateboard frames:\n\n- **Answer landed**: 0.500 s\n    - The skateboarder has successfully completed a trick (likely a kickflip or heelflip) while airborne over the board. His feet are off the ground but his body position suggests control. This marks the successful landing phase after an attempt to perform a trick in mid-air.\n\n- **bailed**: 1.800 s\n    - At"
+    },
+    "simulation": {
+      "ms": 650,
+      "text": "The board turns under both feet, and the rear shoe flicks correctly.\n\nPractice cue: Pop at 0.717 s with a straight down motion before catching over the bolts."
+    },
+    "recorded": {
+      "ms": 675,
+      "text": "The athlete successfully executed a kickflip with precise foot placement. The pop was clean, the board caught perfectly over the bolts, and the landing landed cleanly on the first attempt without any bounce or wobble."
+    }
+  },
+  {
+    "id": "crash",
+    "expected": "bailed",
+    "notes": "The deck comes back under both shoes at 1.167 s. At 1.300 s the board slips away. The skater is on the floor at 1.800 s.",
+    "phone": {
+      "ms": 2992,
+      "text": "Based on the provided timestamps and images, here is an ordered list of skateboard frames:\n\n1.  **Landed:** The skateboarder lands successfully after a trick at `0.900 s`.\n2.  **Bailed:** At `1.500 s`, the skateboarder loses balance while attempting to perform another maneuver and falls backward onto the ground, with the board left behind on the floor.\n3.  **No attempt:** By `1.800 s`, the"
+    },
+    "simulation": {
+      "ms": 512,
+      "text": "The skater successfully executed a clean pop and controlled the board's return. However, the transition from the nose to rear shoe flicks lacks clarity on timing."
+    },
+    "recorded": {
+      "ms": 636,
+      "text": "The take is clear: pop straight down, brush the front shoe diagonally off the corner, then wait for grip tape before catching over the bolts. For a nose pop, flick the rear shoe instead."
+    }
+  },
+  {
+    "id": "approach",
+    "expected": "no attempt",
+    "notes": "From 0 to 0.500 s the skater rolls with feet on the deck. No pop is visible in this excerpt.",
+    "phone": {
+      "ms": 2945,
+      "text": "Based on the visual evidence in the video frames, here is a chronological analysis of the skateboarder's actions:\n\n- **0.067 s - 0.200 s**: The skateboarder is standing relatively still with his feet positioned correctly for riding.\n- **0.333 s**: He begins to crouch down on the board, shifting his weight forward and lowering himself into a squatting position while maintaining balance. This action indicates he has successfully landed from an approach or performed a"
+    },
+    "simulation": {
+      "ms": 666,
+      "text": "The skater's roll is clear, but the specific pop timing and foot placement remain unclear.\n\nPractice cue: Roll feet together on deck; flick rear shoe diagonally to trigger a nose pop before catching over bolts."
+    },
+    "recorded": {
+      "ms": 545,
+      "text": "The evidence shows the rider crouching and shifting weight, but it is unclear if he successfully landed or fell. No contact point exists to confirm a fall occurred."
+    }
+  },
+  {
+    "id": "hidden",
+    "expected": "unsure",
+    "notes": "Upper body rises and lowers. The lower half is blocked through 1.800 s. Foot contact and outcome cannot be judged.",
+    "phone": {
+      "ms": 2932,
+      "text": "Based on the provided video frames, here is a chronological analysis of the skateboarder's actions:\n\n- **0.500 s - 1.800 s:** The skateboarder (wearing camouflage) appears to be in mid-air or just after landing from a jump. He is positioned horizontally across the frame, with his arms outstretched as if balancing or having just executed a trick like an ollie or kickflip.\n- **2.167 s - 3.0"
+    },
+    "simulation": {
+      "ms": 676,
+      "text": "The athlete executed a precise nose pop with the rear shoe flicking, yet contact timing remains unclear.\n\n**Practice Cue:** Focus on extending your arms fully to catch over the bolts rather than relying solely on grip tape friction."
+    },
+    "recorded": {
+      "ms": 728,
+      "text": "The evidence shows the skater mid-air with arms outstretched, but no contact or cause is provided. A short practice cue: pop straight down and brush diagonally off the corner before waiting for grip tape to catch over the bolts."
+    }
+  },
+  {
+    "id": "nollie",
+    "expected": "landed",
+    "notes": "A nose pop at 0.717 s leads into a flip. Feet return by 1.167 s. The skater rides out at 1.800 s.",
+    "phone": {
+      "ms": 2937,
+      "text": "Based on the provided timestamps and images, here is an ordered list of skateboard frames:\n\n1.  **Answer landed:** The skater's feet are firmly planted on the board as he begins his maneuver around pillar '03'.\n    *   Visible detail: His left hand reaches down towards the ground near the front edge of the board. Timestamp: `0.500 s`\n2.  **Bailed:** He has successfully executed a trick, likely an ollie or kickflip, and"
+    },
+    "simulation": {
+      "ms": 642,
+      "text": "The skater executes a precise nose pop, with feet returning by 1.167 s and riding out at 1.800 s—excellent timing control for the transition."
+    },
+    "recorded": {
+      "ms": 860,
+      "text": "The skater's left hand reaches down near the board edge at 0.5s, but no contact or cause is specified for this action. The evidence lacks a clear review moment and specific praise; it also omits any advice on how to fall while describing an unclear landing sequence."
+    }
+  },
+  {
+    "id": "short",
+    "expected": "bailed",
+    "notes": "A pop and flick start the flip. The board does not complete the turn. At 1.500 s the shoes are on the floor beside it.",
+    "phone": {
+      "ms": 2928,
+      "text": "Based on the sequence of images provided, here is an analysis of the skateboard's trajectory:\n\n- **0.500 s - 1.300 s:** The skater performs a jump with the board in mid-air.\n At approximately 1.267s (between frames), the board clearly becomes airborne above the ground. It does not land on the surface before this point, so it is not 'landed'.\n\n- **1.300 s - 1."
+    },
+    "simulation": {
+      "ms": 773,
+      "text": "The pop and flick initiate the rotation, yet the board fails to complete its turn. At 1.500 s, both shoes rest on the floor beside the board; this indicates a loss of grip during the catch phase rather than an early slip."
+    },
+    "recorded": {
+      "ms": 627,
+      "text": "The skater executes a kickflip with the board airborne, brushing diagonally before catching. A nose pop flicks the rear shoe. This sequence is clear; no contact or timing data was invented."
+    }
+  }
+]

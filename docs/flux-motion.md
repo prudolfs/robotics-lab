@@ -2,7 +2,7 @@
 
 > Implementation plan for a local Robotics Lab workbench and a teaser for Flux Motion. One skater practices flatground tricks in an underground parking garage while a phone on a tripod films the session.
 >
-> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md), [Phase 2](flux-motion/phase2/README.md), [Phase 2.5](flux-motion/phase2.5/README.md) and [Phase 2.7](flux-motion/phase2.7/README.md) complete. Phase 3 is next. Keep the teaser and [motion review](flux-motion/phase2.7/motion.mp4) local until cleared for release.
+> Status — [Phase 0](flux-motion/phase0/README.md), [Phase 1](flux-motion/phase1/README.md), [Phase 2](flux-motion/phase2/README.md), [Phase 2.5](flux-motion/phase2.5/README.md) and [Phase 2.7](flux-motion/phase2.7/README.md) complete. [Phase 3](flux-motion/phase3/README.md) implemented with experimental coaching. [Start and stop the local model](#start-and-stop-mlx-vlm). Keep the teaser and [motion review](flux-motion/phase2.7/motion.mp4) local until cleared for release.
 
 ## Experience
 
@@ -74,6 +74,41 @@ After the skater lands or steps off, the user can request feedback. The first re
 ## Local model experiment on the 18 GB MacBook Pro
 
 Start with **one resident Qwen3-VL 2B Instruct 4-bit model through MLX-VLM** for both phone analysis and text follow-ups. Run one inference request at a time and analyze on demand. Keep chat context bounded and reuse saved observations across turns. Use ordered, timestamped frames as the first input path. Verify native clip input separately for the chosen model and runtime version. [MLX-VLM](https://github.com/Neywa-Labs/mlx-vlm) · [Qwen3-VL 2B 4-bit](https://huggingface.co/mlx-community/Qwen3-VL-2B-Instruct-4bit)
+
+### Start and stop MLX-VLM
+
+Run these commands from the repository root on Apple silicon. The launcher uses uv with Python 3.12 and the committed dependency lock. Bun runs the checks and FFmpeg extracts frames. No virtual environment activation is needed.
+
+**First setup only** — Run `pnpm setup:flux:mlx` with internet access. This creates the isolated environment and downloads the pinned Qwen3-VL 2B Instruct 4-bit snapshot (about 1.8 GB) into the Hugging Face cache outside the checkout. Repeat if the cache is cleared.
+
+**Start** — Keep this terminal open until you want to free the model memory.
+
+```sh
+pnpm start:flux:mlx
+```
+
+Wait for `Language model ready`. In a second terminal at the repository root, check readiness and optionally run a sample analysis.
+
+```sh
+pnpm status:flux:mlx
+pnpm test:flux:mlx
+```
+
+**Stop** — Press **Ctrl-C** in the terminal running `pnpm start:flux:mlx`. Wait for `Application shutdown complete`. The process releases memory and keeps the model on disk. A subsequent status check reports the model unavailable and exits with code 1. The workbench (`pnpm dev:flux`) runs independently.
+
+The server uses the cached snapshot in offline mode and listens on `127.0.0.1:8098`. The launcher generates a private bearer key at `~/.cache/flux-motion/mlx.key`. Keep it out of browser code and Git. The [Bun probe](../scripts/flux-motion/mlx/probe.mjs) reads the key locally, checks `/health` and sends sequential requests to `/v1/chat/completions`. No hosted API or paid token is needed.
+
+### Initial local check
+
+`pnpm test:flux:mlx` checks that the server answers a visual request and a text follow-up. Add `--crash` for the backward fall or `--grid` for a single contact sheet. Both flags can be combined. A successful command confirms two replies. Check their accuracy against the replay.
+
+The probe uses uncropped Phase 2.7 Phone frames 60, 86, 108, 132, 140, 156, 180 and 216 at 120 Hz. It sends eight 512 × 288 images with source timestamps or one 2 × 4 grid of 384 × 216 images. Only frames, timing and the task prompt go to the vision model. The follow-up receives the observation as text. The exact prompts and sampling settings live in the probe.
+
+On the M3 Pro with 18 GB unified memory, MLX-VLM 0.8.6 reached a 4.0 GB peak process footprint in `vmmap` and settled near 2.1 GB. System swap usage was 1,853 MB before and after the checks. Individual eight-frame requests took about 1.8–2.0 seconds and follow-ups 0.46–0.83 seconds with the model loaded, excluding FFmpeg extraction. These are sample timings without a controlled browser workload.
+
+**Recognition is unreliable.** The model called both the clean landing and backward crash “no attempt” with separate images. The grid produced “bailed” for both. The follow-up sometimes repeated the prompt or gave advice unsupported by the footage. Keep these replies experimental pending the wider Phase 3 evaluation.
+
+### Evaluation plan
 
 | Tool | First experiment | Decision |
 | --- | --- | --- |
@@ -149,11 +184,14 @@ Review gate — Save matching before-and-after Phone stills, a short full-speed 
 
 ### Phase 3 — Private coach and local model evaluation
 
-- [ ] Author reviewed kickflip take notes and a compact coaching rubric covering evidence, uncertainty, useful praise and an actionable next cue. Include clean landings, bails, roll-bys and occluded cases.
-- [ ] Probe Qwen3-VL through MLX-VLM with ordered phone frames and text follow-ups using one loaded model. Run the same fixtures with simulation notes and phone-derived observations. Record quality, latency, memory, swap and browser frame times.
-- [ ] Build the Bun service with `bun:sqlite`, migrations and Zod-validated service contracts. Test the chosen Bun version against SQLite, reconnect, WebSocket streaming, cancellation and provider-unavailable paths. Spike Reylo codegen on history and insert queries.
-- [ ] Build the Coach routes with New chat, history, the current conversation and a TanStack Form composer. Load and reconcile conversation data through TanStack Query. Verify reload, back navigation, switching chats during a reply, reconnect and duplicate requests.
-- [ ] Add take attachments, saved observations, timestamp links to replay and follow-ups. Verify that opening another chat or switching the workbench take preserves the evidence attached to each conversation.
-- [ ] Run a separate Magnitude comparison if a suitable model and endpoint support the input. Document whether any measured failure warrants a different model or an Unsloth fine-tuning experiment.
+[Run Coach, review the six fixtures and compare local models](flux-motion/phase3/README.md). Live lessons use simulation notes. Phone recognition remains experimental.
+
+- [x] Set up the local MLX-VLM environment, document startup and shutdown, and verify Phone input and text follow-ups through Bun.
+- [x] Author reviewed kickflip take notes and a compact coaching rubric covering evidence, uncertainty, useful praise and an actionable next cue. Include clean landings, bails, roll-bys and occluded cases.
+- [x] Probe Qwen3-VL through MLX-VLM with ordered phone frames and text follow-ups using one loaded model. Run the same fixtures with simulation notes and phone-derived observations. Record quality, latency, memory, swap and browser frame times.
+- [x] Build the Bun service with `bun:sqlite`, migrations and Zod-validated service contracts. Test the chosen Bun version against SQLite, reconnect, WebSocket streaming, cancellation and provider-unavailable paths. Spike Reylo codegen on history and insert queries.
+- [x] Build the Coach routes with New chat, history, the current conversation and a TanStack Form composer. Load and reconcile conversation data through TanStack Query. Verify reload, back navigation, switching chats during a reply, reconnect and duplicate requests.
+- [x] Add take attachments, saved observations, timestamp links to replay and follow-ups. Verify that opening another chat or switching the workbench take preserves the evidence attached to each conversation.
+- [x] Run a separate Magnitude comparison if a suitable model and endpoint support the input. Document whether any measured failure warrants a different model or an Unsloth fine-tuning experiment.
 
 Review gate — Save example lessons, source-labeled evaluation results and reference Mac timings. Review whether the feedback is useful enough for the demo and which observations need better evidence.
